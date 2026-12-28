@@ -61,6 +61,11 @@ final class ThorPanel {
         {0xFF080D09, 0xFF121B14, 0xFF27482D, 0xFF2A3A2D, 0xFF93CC8B, 0xFFE9F3E7, 0xFF98AA97},
         {0xFF0D0D0D, 0xFF1A1A1A, 0xFF444444, 0xFF363636, 0xFFDADADA, 0xFFF2F2F2, 0xFFA2A2A2},
         {0xFF000000, 0xFF000000, 0xFF665500, 0xFFFFFFFF, 0xFFFFE14D, 0xFFFFFFFF, 0xFFE0E0E0}};
+    List<ThorItems.Item> items = java.util.Collections.emptyList();
+    String lootState = "";
+    private ThorItems.Item chosenItem;
+    private boolean lootOpen;
+    private static final int[] LOOT_COLORS = {0xFFFFD75E, 0xFFFF6B5E, 0xFF8FB0D9, 0xFF5FD3C4, 0xFFB9A1FF, 0xFF58A6FF, 0xFF8FD17A};
     private static final int HP = 0xFFB23A32, FP = 0xFF3F72B8, ST = 0xFF4E9350, DEATH = 0xFFE7E7E7, GRACE = 0xFFE6C35C, MINE = 0xFF5FB3E8;
     static final int HOME = 0, MAP = 1, QUESTS = 2, SETTINGS = 3, NOTES = 4, STATS = 5;
     private static final String[] TABS = {"Home", "Map", "Quests", "Settings", "Notes", "Stats"};
@@ -243,7 +248,8 @@ final class ThorPanel {
 
     private static final int TAB = 1, OFF = 2, ACT = 3, EDIT = 4, SLOTS = 5, ADD = 6, PICK = 7, RENAME = 8, LEFT = 9, RIGHT = 10, DELETE = 11, DONE = 12, ZOOM = 13, FOLLOW = 14, PIN = 15,
             PICTURE = 16, UNPIN = 17, SIDE = 18, QUEST = 19, STEP = 20, REGION = 21, BOSS = 22, GFX = 23, FPS = 24, GEN = 25, THEME = 26, TOGGLE = 27, NOTE = 28, NOTENEW = 29, NOTEDEL = 30,
-            KEY = 31, MAPAREA = 32, ORDER = 33, FITOFF = 34, REFIT = 35, CLEAR = 36, PAGE = 37, TEST = 38, OPTION = 39, DRIVER = 40, THREADS = 41, LIGHTER = 42, COOL = 43, COOLTEST = 44, BOX = 45, USEKEY = 46;
+            KEY = 31, MAPAREA = 32, ORDER = 33, FITOFF = 34, REFIT = 35, CLEAR = 36, PAGE = 37, TEST = 38, OPTION = 39, DRIVER = 40, THREADS = 41, LIGHTER = 42, COOL = 43, COOLTEST = 44, BOX = 45, USEKEY = 46,
+            LOOT = 47, LOOTCAT = 48, LOOTHIDE = 49, LOOTMARK = 50;
     private static final String[] TOGGLES = {"notes", "large", "hidebosses", "slim", "hidemap", "gamebars", "slowpouch", "wheel"};
 
     void draw(Canvas canvas, long now) {
@@ -630,6 +636,7 @@ final class ThorPanel {
             for (int x = (int) Math.ceil((mapX - half) / 256); x * 256 <= mapX + half; x++) { box.set(sx(x * 256), 0, sx(x * 256) + 2, end); g.drawRect(box, fill); }
             for (int z = (int) Math.ceil((mapZ - tall) / 256); z * 256 <= mapZ + tall; z++) { box.set(0, sy(z * 256, end), w, sy(z * 256, end) + 2); g.drawRect(box, fill); }
         }
+        loot(end);
         for (ThorStore.Pin p : a.pins) {
             float x = sx(p.x), y = sy(p.z, end);
             if (x < -40 || x > w + 40 || y < -40 || y > end + 40) continue;
@@ -649,8 +656,16 @@ final class ThorPanel {
         disc(x, t, ThorIcons.PLUS, ZOOM, 1, false); disc(x, t + 108, ThorIcons.MINUS, ZOOM, 0, false); disc(x, t + 216, ThorIcons.LOCK, FOLLOW, 0, follow); disc(x, t + 324, ThorIcons.PIN, PIN, 0, false);
         disc(x, t + 432, ThorIcons.LAYERS, MAPAREA, mapArea == 60 ? 62 : mapArea == 62 ? 61 : 60, false);
         if (!real) disc(x, t + 540, ThorIcons.PICTURE, PICTURE, 0, pic);
+        button(side + 16, end - (chosen != null || chosenItem != null || store.num("dropped", 0) > 0 ? 200 : 96), side + 236, end - (chosen != null || chosenItem != null || store.num("dropped", 0) > 0 ? 120 : 16), "Items", null, LOOT, 0, lootOpen);
+        if (lootOpen) filters();
+        else if (!lootState.isEmpty()) write(lootState, side + 252, end - (chosen != null || chosenItem != null || store.num("dropped", 0) > 0 ? 150 : 46), 26, c[6], 0, false, w - side - 420);
         int lost = store.num("dropped", 0);
-        if (chosen != null) {
+        if (chosenItem != null) {
+            boolean got = found(chosenItem), auto = flags != null && flags.contains(chosenItem.flag);
+            card(side + 16, end - 104, w - side - 150, end - 16, edge, c[1], false);
+            write(chosenItem.name, side + 40, end - 49, 30, c[5], 0, false, w - 2 * side - (auto ? 260 : 440));
+            if (!auto) button(w - side - 380, end - 94, w - side - 160, end - 26, got ? "Not found" : "Found", null, LOOTMARK, 0, got);
+        } else if (chosen != null) {
             card(side + 16, end - 104, w - side - 150, end - 16, edge, c[1], false);
             write(chosen.name, side + 40, end - 49, 32, c[5], 0, false, w - 2 * side - 400);
             button(w - side - 340, end - 94, w - side - 160, end - 26, "Remove", null, UNPIN, 0, false);
@@ -658,6 +673,53 @@ final class ThorPanel {
             String words = "Dropped runes: " + commas(lost); face(29, false); float wide = text.measureText(words) + 48;
             card(side + 16, end - 80, side + 16 + wide, end - 16, edge, c[1], false); write(words, side + 40, end - 38, 29, RED, 0, false, 0);
         }
+    }
+
+    // ---- the item map: the treasures lying in the world ----
+
+    boolean found(ThorItems.Item i) { return flags != null && i.flag > 0 && flags.contains(i.flag) || store.ticks.contains("loot\t" + i.lot); }
+    private boolean shows(int cat) { return (store.num("lootcats", 0x3F) >> cat & 1) != 0; }
+
+    /** Where an item lies on the map being shown, or null. A block with a frame of its own joins the world once the player has walked in from it (ThorJoin) */
+    private float[] onMap(ThorItems.Item i) {
+        if (i.area == mapArea) return new float[] {i.x, i.z};
+        if (mapArea > 62 || i.area <= 62) return null;
+        String[] s = store.get("at-" + i.area, "").split(",");
+        if (s.length != 3) return null;
+        try {
+            int w = Integer.parseInt(s[0]);
+            if ((w == 60 && i.area / 10000 == 12 ? 62 : w) != mapArea) return null;
+            return new float[] {i.x + Float.parseFloat(s[1]), i.z + Float.parseFloat(s[2])};
+        } catch (NumberFormatException e) { return null; }
+    }
+
+    private void loot(float end) {
+        boolean hide = store.on("loothide", true);
+        for (ThorItems.Item i : items) {
+            if (!shows(i.cat)) continue;
+            float[] p = onMap(i);
+            if (p == null) continue;
+            float x = sx(p[0]), y = sy(p[1], end);
+            if (x < -40 || x > w + 40 || y < -40 || y > end + 40) continue;
+            boolean got = found(i);
+            if (got && hide && i != chosenItem) continue;
+            float r = i == chosenItem ? 18 : 11;
+            fill.setColor(0xFF000000); g.drawCircle(x, y, r + 3, fill); fill.setColor(got ? 0xFF6A665E : LOOT_COLORS[i.cat]); g.drawCircle(x, y, r, fill);
+        }
+    }
+
+    /** Each category with how much of it is found; a tap shows or hides it */
+    private void filters() {
+        int[] got = new int[ThorItems.CATS.length], all = new int[ThorItems.CATS.length];
+        for (ThorItems.Item i : items) { all[i.cat]++; if (found(i)) got[i.cat]++; }
+        float l = 48, wide = 520, y = SKY + 16;
+        card(l, y, l + wide, y + 24 + (ThorItems.CATS.length + 1) * 78, edge, c[1], false);
+        y += 16;
+        for (int k = 0; k < ThorItems.CATS.length; k++, y += 78) {
+            button(l + 16, y, l + wide - 16, y + 70, ThorItems.CATS[k] + "  " + got[k] + " / " + all[k], null, LOOTCAT, k, shows(k));
+            fill.setColor(LOOT_COLORS[k]); g.drawCircle(l + 48, y + 35, 13, fill);
+        }
+        button(l + 16, y, l + wide - 16, y + 70, "Hide found", null, LOOTHIDE, 0, store.on("loothide", true));
     }
 
     /** The game's map: its coarse level under the fine one. With "hide" on, bare paper where the player has not walked since the second screen came */
@@ -1079,7 +1141,7 @@ final class ThorPanel {
     private void tap(Zone z, float x, float y) {
         int a = z.arg;
         switch (z.id) {
-            case TAB: tab = a; editing = false; edited = -1; chosen = null; fitStep = 0; break;
+            case TAB: tab = a; editing = false; edited = -1; chosen = null; chosenItem = null; lootOpen = false; fitStep = 0; break;
             case OFF: dim = true; break;
             case EDIT: if (edited >= 0) edited = -1; else editing = !editing; break;
             case SLOTS: edited = a; break;
@@ -1094,10 +1156,14 @@ final class ThorPanel {
             case DELETE: if (store.buttons.size() > 1) { store.buttons.remove(edited); edited = -1; store.touch(); } break;
             case ZOOM: zoomBy(a == 1 ? 1.5f : 1 / 1.5f); break;
             case FOLLOW: follow = !follow; break;
+            case LOOT: lootOpen = !lootOpen; break;
+            case LOOTCAT: store.put("lootcats", store.num("lootcats", 0x3F) ^ 1 << a); chosenItem = null; break;
+            case LOOTHIDE: store.put("loothide", store.on("loothide", true) ? 0 : 1); break;
+            case LOOTMARK: if (chosenItem != null) toggle("loot\t" + chosenItem.lot); break;
             case PIN: if (place != null) { store.pin(place.area, ThorStore.PIN_MINE, place.x, place.z, "My pin " + (store.area(place.area).pins.size() + 1)); follow = true; } break;
             case PICTURE: host.pickImage(); break;
             case UNPIN: store.unpin(mapArea, chosen); chosen = null; break;
-            case MAPAREA: mapArea = a; follow = false; chosen = null; centre(); break;
+            case MAPAREA: mapArea = a; follow = false; chosen = null; chosenItem = null; centre(); break;
             case SIDE: bosses = a == 1; scroll[QUESTS] = 0; break;
             case QUEST: openQuest = openQuest == a ? -1 : a; break;
             case STEP: { ThorStore.Quest q = store.quests.get(a >> 8); toggle(ThorStore.key(q, a & 255)); break; }
@@ -1136,8 +1202,13 @@ final class ThorPanel {
         else if (mapArea <= 62) { mapX = ORIGIN_X + ThorMapArt.MAP / 2f; mapZ = ORIGIN_Z - ThorMapArt.MAP / 2f; zoom = 0.1f; }
     }
     private void choose(float x, float y) {
-        chosen = null; double near = 48;
-        for (ThorStore.Pin p : store.area(mapArea).pins) { double d = Math.hypot(sx(p.x) - x, sy(p.z, low() - 10) - y); if (d < near) { near = d; chosen = p; } }
+        chosen = null; chosenItem = null; lootOpen = false; double near = 48;
+        for (ThorItems.Item i : items) {
+            float[] p = shows(i.cat) && !(store.on("loothide", true) && found(i)) ? onMap(i) : null;
+            if (p == null) continue;
+            double d = Math.hypot(sx(p[0]) - x, sy(p[1], low() - 10) - y); if (d < near) { near = d; chosenItem = i; }
+        }
+        for (ThorStore.Pin p : store.area(mapArea).pins) { double d = Math.hypot(sx(p.x) - x, sy(p.z, low() - 10) - y); if (d < near) { near = d; chosen = p; chosenItem = null; } }
     }
     private void here(boolean yes) {
         if (!yes) { fitStep = 0; return; }

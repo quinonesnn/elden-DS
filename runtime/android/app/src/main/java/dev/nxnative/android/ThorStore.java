@@ -48,7 +48,7 @@ final class ThorStore {
         if (f.isFile()) try { return lines(new FileInputStream(f)); } catch (IOException e) { /* as new */ }
         return new ArrayList<>();
     }
-    private void write(String name, List<String> l) throws IOException {   // whole or not at all
+    void write(String name, List<String> l) throws IOException {   // whole or not at all
         File t = new File(dir, name + ".tmp"), f = new File(dir, name);
         try (FileOutputStream o = new FileOutputStream(t)) { for (String s : l) o.write((s + "\n").getBytes("UTF-8")); o.getFD().sync(); }
         if (!t.renameTo(f)) throw new IOException("cannot replace " + f);
