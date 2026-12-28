@@ -1,0 +1,35 @@
+name: Build test APK
+on:
+  push:
+    branches: [claude/item-map]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      # Kept between runs so a new build installs over the last one. GitHub drops it after a week unused.
+      - uses: actions/cache@v4
+        with:
+          path: ~/signing/debug.keystore
+          key: debug-signing-key-v1
+      - name: Build
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq zipalign >/dev/null
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir -p ~/signing
+          [ -f ~/signing/debug.keystore ] || keytool -genkeypair -keystore ~/signing/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
+          export PATH="$tools:$PATH" D8="$tools/d8" KEYSTORE="$HOME/signing/debug.keystore"
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          ci/patch-apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Elden-DS-item-map
+          path: draft/patch/out/*.apk
