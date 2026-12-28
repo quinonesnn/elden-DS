@@ -13,6 +13,10 @@ import java.util.Map;
  */
 final class ThorFormats {
     static final class Treasure { int lot; float x, y, z; }
+    /** A grace or a named point of the world map: where it lies in its block's metres, the flag that lights or reveals it, and its name's number */
+    static final class Point { int row, flag, block, text; float x, z; }
+    /** How a block with a frame of its own lies in another's: a place of it, and the same place there */
+    static final class Conv { int src, dst; float sx, sz, dx, dz; }
     static final class Lot { final int[] item = new int[8], kind = new int[8]; int flag; }
     static final int GOODS = 1, WEAPON = 2, ARMOR = 3, TALISMAN = 4, ASH = 5, CUSTOM = 6;
 
@@ -30,22 +34,24 @@ final class ThorFormats {
 
     // ---- MSB: lists of models, events, regions, routes, layers and parts, one after another ----
 
-    /** The treasures of a map block, at the positions of the parts that hold them, in the block's own metres */
-    static List<Treasure> treasures(byte[] b) throws IOException {
+    /** Where the entries of one of an MSB's lists begin */
+    private static long[] list(byte[] b, String wanted) throws IOException {
         if (!magic(b, "MSB ")) throw new IOException("not an MSB");
         long at = i32(b, 8);
-        long[] events = null, parts = null;
         for (int n = 0; at > 0 && n < 8; n++) {
             int count = i32(b, at + 4);
             if (count < 1 || count > 200000) throw new IOException("an MSB list of odd length");
-            String name = wide(b, i64(b, at + 8));
             long[] entries = new long[count - 1];
             for (int i = 0; i < entries.length; i++) entries[i] = i64(b, at + 16 + 8L * i);
-            if (name.equals("EVENT_PARAM_ST")) events = entries;
-            if (name.equals("PARTS_PARAM_ST")) parts = entries;
+            if (wide(b, i64(b, at + 8)).equals(wanted)) return entries;
             at = i64(b, at + 16 + 8L * entries.length);
         }
-        if (events == null || parts == null) throw new IOException("an MSB without events or parts");
+        throw new IOException("an MSB without " + wanted);
+    }
+
+    /** The treasures of a map block, at the positions of the parts that hold them, in the block's own metres */
+    static List<Treasure> treasures(byte[] b) throws IOException {
+        long[] events = list(b, "EVENT_PARAM_ST"), parts = list(b, "PARTS_PARAM_ST");
         List<Treasure> out = new ArrayList<>();
         for (long e : events) {
             if (i32(b, e + 0x0C) != 4) continue;   // 4: treasure
@@ -59,30 +65,78 @@ final class ThorFormats {
         return out;
     }
 
+    /** Where the characters with these entity numbers stand (a boss's is its defeat flag): number to x, y, z. Placed characters first, the unused ones only for the rest */
+    static Map<Integer, float[]> characters(byte[] b, java.util.Set<Integer> wanted) throws IOException {
+        long[] parts = list(b, "PARTS_PARAM_ST");
+        Map<Integer, float[]> out = new HashMap<>();
+        for (int type : new int[] {2, 10}) for (long p : parts) {   // 2: enemy, 10: unused enemy
+            if (i32(b, p + 0x0C) != type) continue;
+            long data = i64(b, p + 0x60);
+            if (data <= 0) continue;
+            int entity = i32(b, p + data);
+            if (wanted.contains(entity) && !out.containsKey(entity)) out.put(entity, new float[] {f32(b, p + 0x20), f32(b, p + 0x24), f32(b, p + 0x28)});
+        }
+        return out;
+    }
+
     // ---- PARAM: the item lot table ----
 
-    static final String LOTS = "ITEMLOT_PARAM_ST";
-    private static final int LOT_BYTES = 0x92;
+    static final String LOTS = "ITEMLOT_PARAM_ST", GRACES = "BONFIRE_WARP_PARAM_ST", POINTS = "WORLD_MAP_POINT_PARAM_ST", CONVS = "WORLD_MAP_LEGACY_CONV_PARAM_ST";
 
-    /** The rows of an item lot table that begins at b[from] */
-    static Map<Integer, Lot> lots(byte[] b, int from) throws IOException {
+    /** The rows of the parameter table of this type that begins at b[from]: each row's number to where its data lies */
+    static Map<Integer, Integer> rows(byte[] b, int from, String type, int bytes) throws IOException {
         need(b, from, 0x40);
         int rows = i16(b, from + 0x0A), format = b[from + 0x2D] & 255;
         if (rows < 1 || (format & 0x84) != 0x84) throw new IOException("a parameter table of another layout");   // named by offset, 64-bit rows
         long name = from + i64(b, from + 0x10);
-        need(b, name, LOTS.length());
-        for (int i = 0; i < LOTS.length(); i++) if (b[(int) name + i] != LOTS.charAt(i)) throw new IOException("another table");
-        Map<Integer, Lot> out = new HashMap<>();
+        need(b, name, type.length() + 1);
+        for (int i = 0; i < type.length(); i++) if (b[(int) name + i] != type.charAt(i)) throw new IOException("another table");
+        Map<Integer, Integer> out = new java.util.LinkedHashMap<>();
         for (int r = 0; r < rows; r++) {
             long row = from + 0x40 + 24L * r;
             int id = i32(b, row);
             long d = from + i64(b, row + 8);
-            need(b, d, LOT_BYTES);
+            need(b, d, bytes);
+            out.put(id, (int) d);
+        }
+        return out;
+    }
+
+    static Map<Integer, Lot> lots(byte[] b, int from) throws IOException {
+        Map<Integer, Lot> out = new HashMap<>();
+        for (Map.Entry<Integer, Integer> e : rows(b, from, LOTS, 0x92).entrySet()) {
+            int d = e.getValue();
             Lot l = new Lot();
             for (int i = 0; i < 8; i++) { l.item[i] = i32(b, d + 4 * i); l.kind[i] = i32(b, d + 0x20 + 4 * i); }
             l.flag = i32(b, d + 0x80);
             if (l.flag <= 0) l.flag = i32(b, d + 0x60);
-            out.put(id, l);
+            out.put(e.getKey(), l);
+        }
+        return out;
+    }
+
+    private static int block(byte[] b, int area, int x, int z) throws IOException { need(b, z, 1); return (b[area] & 255) << 24 | (b[x] & 255) << 16 | (b[z] & 255) << 8; }
+
+    /** The sites of grace and the world map's points have the same fields, at the same places */
+    private static List<Point> points(byte[] b, int from, String type, int bytes, int flag) throws IOException {
+        List<Point> out = new ArrayList<>();
+        for (Map.Entry<Integer, Integer> e : rows(b, from, type, bytes).entrySet()) {
+            int d = e.getValue();
+            Point p = new Point(); p.row = e.getKey(); p.flag = i32(b, d + flag); p.block = block(b, d + 0x20, d + 0x21, d + 0x22);
+            p.x = f32(b, d + 0x24); p.z = f32(b, d + 0x2C); p.text = i32(b, d + 0x30);
+            if (p.text > 0 && p.block >>> 24 >= 10) out.add(p);
+        }
+        return out;
+    }
+    static List<Point> graces(byte[] b, int from) throws IOException { return points(b, from, GRACES, 0x3C, 0x04); }
+    static List<Point> marks(byte[] b, int from) throws IOException { return points(b, from, POINTS, 0x3C, 0x04); }
+
+    static List<Conv> convs(byte[] b, int from) throws IOException {
+        List<Conv> out = new ArrayList<>();
+        for (int d : rows(b, from, CONVS, 0x24).values()) {
+            Conv c = new Conv(); c.src = block(b, d + 0x04, d + 0x05, d + 0x06); c.dst = block(b, d + 0x14, d + 0x15, d + 0x16);
+            c.sx = f32(b, d + 0x08); c.sz = f32(b, d + 0x10); c.dx = f32(b, d + 0x18); c.dz = f32(b, d + 0x20);
+            out.add(c);
         }
         return out;
     }

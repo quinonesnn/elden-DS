@@ -18,6 +18,7 @@ public class ThorItemsTest {
         b.putInt(0x10C, 4); b.putLong(0x120, 0x40);
         b.putInt(0x148, 0); b.putInt(0x150, 5000);
         b.putFloat(0x220, 10f); b.putFloat(0x224, 20f); b.putFloat(0x228, 30f);
+        b.putInt(0x20C, 2); b.putLong(0x260, 0x80); b.putInt(0x280, 1042360800);
         return b.array();
     }
     static byte[] param(int[][] rows) {   // {id, item, kind, flag}
@@ -31,6 +32,26 @@ public class ThorItemsTest {
         }
         for (int i = 0; i < ThorFormats.LOTS.length(); i++) b.put(name + i, (byte) ThorFormats.LOTS.charAt(i));
         return b.array();
+    }
+    static byte[] table2(String type, int size, int id, int[] ints, float[] xz, int[] block) {
+        int data = 0x40 + 24, name = data + size;
+        ByteBuffer b = le(name + 48);
+        b.putShort(0x0A, (short) 1); b.put(0x2D, (byte) 0x85); b.putLong(0x10, name);
+        b.putInt(0x40, id); b.putLong(0x48, data);
+        for (int i = 0; i < ints.length; i += 2) b.putInt(data + ints[i], ints[i + 1]);
+        b.put(data + 0x20, (byte) block[0]); b.put(data + 0x21, (byte) block[1]); b.put(data + 0x22, (byte) block[2]);
+        b.putFloat(data + 0x24, xz[0]); b.putFloat(data + 0x2C, xz[1]);
+        for (int i = 0; i < type.length(); i++) b.put(name + i, (byte) type.charAt(i));
+        return b.array();
+    }
+    static byte[] conv() {   // block m10_00 at (4, 6) is world tile (40, 30) at (100, 200)
+        byte[] out = table2(ThorFormats.CONVS, 0x30, 1, new int[0], new float[] {0, 0}, new int[] {0, 0, 0});
+        ByteBuffer b = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN);
+        int d = 0x40 + 24;
+        for (int i = 0; i < 0x30; i++) b.put(d + i, (byte) 0);
+        b.put(d + 4, (byte) 10); b.putFloat(d + 8, 4); b.putFloat(d + 0x10, 6);
+        b.put(d + 0x14, (byte) 60); b.put(d + 0x15, (byte) 40); b.put(d + 0x16, (byte) 30); b.putFloat(d + 0x18, 100); b.putFloat(d + 0x20, 200);
+        return out;
     }
     static byte[] fmg(int id, String text) {
         ByteBuffer b = le(0x40 + 2 * text.length() + 2);
@@ -59,13 +80,36 @@ public class ThorItemsTest {
         ThorData.Log quiet = new ThorData.Log() { public void line(String s) {} };
         long later = System.currentTimeMillis() + 60000;
         ThorItems.Search how = new ThorItems.Search();
-        check(ThorItems.table(maps.getPath(), mem.getPath(), null, 4096, found, later, how, quiet) != null && how.tables == 1, "the table found by scanning memory");
+        check(ThorItems.tables(maps.getPath(), mem.getPath(), null, 4096, found, later, how, quiet).lots != null && how.tables == 1, "the loot table found by scanning memory");
         File there = new File(dir, "pagemap");   // the table's page (3) is there, all others only reserved
         try (RandomAccessFile f = new RandomAccessFile(there, "rw")) { f.setLength(0); f.setLength(0x20 * 8); f.seek(3 * 8 + 7); f.write(0x80); }
         how = new ThorItems.Search();
-        check(ThorItems.table(maps.getPath(), mem.getPath(), there.getPath(), 4096, found, later, how, quiet) != null && how.scanned == 4096, "only the pages in use are read");
+        check(ThorItems.tables(maps.getPath(), mem.getPath(), there.getPath(), 4096, found, later, how, quiet).lots != null && how.scanned == 4096, "only the pages in use are read");
         how = new ThorItems.Search();
-        check(ThorItems.table(maps.getPath(), mem.getPath(), null, 4096, found, 0, how, quiet) == null && how.late, "gives up at the deadline");
+        check(ThorItems.tables(maps.getPath(), mem.getPath(), null, 4096, found, 0, how, quiet).lots == null && how.late, "gives up at the deadline");
+
+        // graces, map points and where the blocks lie, found together with the loot
+        byte[] graces = table2(ThorFormats.GRACES, 0xEC, 100, new int[] {0x04, 71000, 0x30, 900}, new float[] {10, 20}, new int[] {10, 0, 0});
+        byte[] points = table2(ThorFormats.POINTS, 0x100, 200, new int[] {0x04, 62000, 0x30, 901}, new float[] {1, 2}, new int[] {60, 42, 36});
+        byte[] conv = conv();
+        try (RandomAccessFile f = new RandomAccessFile(mem, "rw")) { f.seek(0x5000); f.write(graces); f.seek(0x7000); f.write(points); f.seek(0x9000); f.write(conv); }
+        ThorItems.Tables t4 = ThorItems.tables(maps.getPath(), mem.getPath(), null, 4096, found, later, new ThorItems.Search(), quiet);
+        check(t4.all(), "all four tables in one pass");
+        Map<Integer, String> places = new HashMap<>(); places.put(900, "A Grace"); places.put(901, "A Church");
+        List<ThorItems.Item> more = new ArrayList<>();
+        ThorItems.points(more, t4.graces, places, ThorItems.GRACE);
+        ThorItems.points(more, t4.marks, places, ThorItems.PLACE);
+        check(more.size() == 2 && more.get(0).flag == 71000 && more.get(0).area == 100000 && more.get(1).x == 1 + 42 * 256, "graces and places with names and positions");
+        ThorItems.world(more, t4.convs);
+        check(more.get(0).wa == 60 && more.get(0).wx == 10 + (100 + 40 * 256) - 4 && more.get(0).wz == 20 + (200 + 30 * 256) - 6, "a dungeon's spot on the world's map");
+        Set<Integer> wanted = new HashSet<>(); wanted.add(1042360800);
+        Map<Integer, float[]> foe = ThorFormats.characters(msb(), wanted);
+        check(foe.size() == 1 && foe.get(1042360800)[2] == 30, "a boss's position from an MSB");
+        Map<Integer, Map<Integer, float[]>> at = new HashMap<>(); at.put(block, foe);
+        Map<Integer, String> bossNames = new HashMap<>(); bossNames.put(1042360800, "Tree Sentinel");
+        ThorItems.bosses(more, at, bossNames);
+        check(more.get(2).cat == ThorItems.BOSS && more.get(2).key().equals("boss\t1042360800"), "a boss shares its tick with the list of bosses");
+        check(ThorItems.load(ThorItems.save(more)).get(0).wx == more.get(0).wx, "world positions kept");
         Map<Integer, String> goods = new HashMap<>(), weapons = new HashMap<>();
         ThorFormats.texts(fmg(10010, "Golden Seed"), goods); ThorFormats.texts(fmg(1000000, "Dagger"), weapons);
         Map<Integer, Map<Integer, String>> names = new HashMap<>(); names.put(1, goods); names.put(2, weapons);

@@ -10,15 +10,20 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The item map's list: every treasure lying in the world, read from the user's own game. Positions come from the map files in the game package, contents and pickup flags
- * from the item lot table the running game holds, names from the game's English texts. Only treasures: enemy drops, gifts and shops are not in it. No Android classes
+ * The item map's list: every treasure lying in the world, the sites of grace, the bosses and the world map's named places, read from the user's own game. Positions come from the map files in the game package, contents and pickup flags
+ * from the item lot table the running game holds, names from the game's English texts. Of the items only treasures: enemy drops, gifts and shops are not in it. No Android classes
  */
 final class ThorItems {
-    static final String[] CATS = {"Upgrades", "Weapons", "Armor", "Talismans", "Ashes of War", "Spells", "Items"};
-    static final int UPGRADE = 0, WEAPONS = 1, ARMORS = 2, TALISMANS = 3, ASHES = 4, SPELLS = 5, OTHER = 6;
+    static final String[] CATS = {"Upgrades", "Weapons", "Armor", "Talismans", "Ashes of War", "Spells", "Items", "Graces", "Bosses", "Places"};
+    static final int UPGRADE = 0, WEAPONS = 1, ARMORS = 2, TALISMANS = 3, ASHES = 4, SPELLS = 5, OTHER = 6, GRACE = 7, BOSS = 8, PLACE = 9;
 
     /** area as in ThorData.Place; x, z in that area's metres */
-    static final class Item { int lot, flag, area, cat; float x, z; String name; }
+    static final class Item {
+        /** lot: the number of what it was read from; wa, wx, wz: the same spot on the world's map, wa 0 when the game gives none */
+        int lot, flag, area, cat, wa; float x, z, wx, wz; String name;
+        /** What a tick by hand is kept under. A boss's is the one the list of bosses uses */
+        String key() { return cat == BOSS ? "boss\t" + flag : cat == GRACE || cat == PLACE ? "mark\t" + cat + ":" + lot : "loot\t" + lot; }
+    }
 
     /** A treasure with the block it was read from, before its contents are known */
     static final class Found { ThorFormats.Treasure t; int area; float x, z; }
@@ -78,37 +83,99 @@ final class ThorItems {
         return out;
     }
 
+    private static Item item(int cat, int id, int flag, ThorData.Place p, float x, float z, String name) {
+        Item i = new Item(); i.cat = cat; i.lot = id; i.flag = flag; i.area = p.area; i.x = x; i.z = z; i.name = name; return i;
+    }
+
+    /** Graces or map points with their names; one without a name, or named like one already listed at the same spot, is left out */
+    static void points(List<Item> to, List<ThorFormats.Point> list, Map<Integer, String> names, int cat) {
+        for (ThorFormats.Point p : list) {
+            String name = names == null ? null : names.get(p.text);
+            if (name == null) continue;
+            ThorData.Place at = ThorData.place(p.block, p.x, 0, p.z);
+            boolean twice = false;
+            for (Item i : to) if (i.area == at.area && Math.abs(i.x - at.x) < 60 && Math.abs(i.z - at.z) < 60 && i.name.equals(name)) { twice = true; break; }
+            if (!twice) to.add(item(cat, p.row, cat == GRACE ? p.flag : 0, at, at.x, at.z, name));
+        }
+    }
+
+    /** A boss where its character stands; at: block to characters found there */
+    static void bosses(List<Item> to, Map<Integer, Map<Integer, float[]>> at, Map<Integer, String> names) {
+        java.util.HashSet<Integer> done = new java.util.HashSet<>();
+        for (Map.Entry<Integer, Map<Integer, float[]>> block : at.entrySet()) for (Map.Entry<Integer, float[]> c : block.getValue().entrySet()) {
+            if (!done.add(c.getKey())) continue;
+            ThorData.Place p = ThorData.place(block.getKey(), c.getValue()[0], c.getValue()[1], c.getValue()[2]);
+            to.add(item(BOSS, c.getKey(), c.getKey(), p, p.x, p.z, names.get(c.getKey())));
+        }
+    }
+
+    /** Puts what lies in a block of its own on the world's map too, by the game's table of where those blocks are. One may lie in another of them: followed on */
+    static void world(List<Item> items, List<ThorFormats.Conv> convs) {
+        for (Item i : items) {
+            if (i.area == 60 || i.area == 61) continue;
+            int area = i.area; float x = i.x, z = i.z;
+            if (area == 62) continue;
+            for (int step = 0; step < 4; step++) {
+                ThorFormats.Conv near = null; double least = Double.MAX_VALUE;
+                for (ThorFormats.Conv c : convs) {
+                    if (ThorData.place(c.src, 0, 0, 0).area != area) continue;
+                    double d = Math.hypot(x - c.sx, z - c.sz);
+                    if (d < least) { least = d; near = c; }
+                }
+                if (near == null) break;
+                ThorData.Place to = ThorData.place(near.dst, near.dx, 0, near.dz);
+                x += to.x - near.sx; z += to.z - near.sz; area = to.area;
+                if (area == 60 || area == 61) { i.wa = area == 60 && i.area / 10000 == 12 ? 62 : area; i.wx = x; i.wz = z; break; }
+            }
+        }
+    }
+
     // ---- kept between runs, so the game is read once ----
 
     static List<String> save(List<Item> items) {
         List<String> out = new ArrayList<>();
-        for (Item i : items) out.add(i.lot + "\t" + i.flag + "\t" + i.area + "\t" + i.cat + "\t" + i.x + "\t" + i.z + "\t" + i.name.replace('\t', ' '));
+        for (Item i : items) out.add(i.lot + "\t" + i.flag + "\t" + i.area + "\t" + i.cat + "\t" + i.x + "\t" + i.z + "\t" + i.wa + "\t" + i.wx + "\t" + i.wz + "\t" + i.name.replace('\t', ' '));
         return out;
     }
     static List<Item> load(List<String> lines) {
         List<Item> out = new ArrayList<>();
         for (String l : lines) {
-            String[] p = l.split("\t", 7);
+            String[] p = l.split("\t", 10);
             try {
                 Item i = new Item(); i.lot = Integer.parseInt(p[0]); i.flag = Integer.parseInt(p[1]); i.area = Integer.parseInt(p[2]); i.cat = Integer.parseInt(p[3]);
-                i.x = Float.parseFloat(p[4]); i.z = Float.parseFloat(p[5]); i.name = p[6];
+                i.x = Float.parseFloat(p[4]); i.z = Float.parseFloat(p[5]); i.wa = Integer.parseInt(p[6]); i.wx = Float.parseFloat(p[7]); i.wz = Float.parseFloat(p[8]); i.name = p[9];
                 if (i.cat >= 0 && i.cat < CATS.length) out.add(i);
             } catch (RuntimeException e) { /* a line cut short */ }
         }
         return out;
     }
 
-    // ---- the item lot table in the running game's memory ----
+    // ---- the tables in the running game's memory ----
 
     /** How the search went, for the report */
     static final class Search { long scanned; int regions, names, tables; boolean late; }
+    /** The tables wanted; each null until found */
+    static final class Tables {
+        Map<Integer, ThorFormats.Lot> lots; List<ThorFormats.Point> graces, marks; List<ThorFormats.Conv> convs;
+        boolean all() { return lots != null && graces != null && marks != null && convs != null; }
+        /** Takes the table of this type at b[h] if it is one wanted; false when there is no table there */
+        private boolean take(String type, byte[] b, int h, List<Found> found) {
+            try {
+                if (type.equals(ThorFormats.LOTS)) { Map<Integer, ThorFormats.Lot> t = ThorFormats.lots(b, h); if (lots == null && knows(t, found)) lots = t; }
+                else if (type.equals(ThorFormats.GRACES)) { List<ThorFormats.Point> t = ThorFormats.graces(b, h); if (graces == null && !t.isEmpty()) graces = t; }
+                else if (type.equals(ThorFormats.POINTS)) { List<ThorFormats.Point> t = ThorFormats.marks(b, h); if (marks == null && !t.isEmpty()) marks = t; }
+                else { List<ThorFormats.Conv> t = ThorFormats.convs(b, h); if (convs == null) convs = t; }
+                return true;
+            } catch (IOException e) { return false; }   // a number that only looked like one
+        }
+    }
 
     /**
-     * The map lots' table, looked for in the process's own writable memory: first the type's name, then the table header that points at it. The game has two tables of this
-     * type (map lots and enemy lots); the first that knows most of the treasures is taken. A game runtime reserves far more addresses than it uses, so only pages that are
+     * The tables, looked for in the process's own writable memory: first a type's name, then the table header that points at it. The game has two item lot tables (map
+     * lots and enemy lots); the first that knows most of the treasures is taken. A game runtime reserves far more addresses than it uses, so only pages that are
      * there (pagemap: in memory or swapped) are read; without a pagemap all are. Gives up at the deadline
      */
-    static Map<Integer, ThorFormats.Lot> table(String maps, String memory, String pagemap, int page, List<Found> found, long deadline, Search how, ThorData.Log log) throws IOException {
+    static Tables tables(String maps, String memory, String pagemap, int page, List<Found> found, long deadline, Search how, ThorData.Log log) throws IOException {
         List<long[]> parts = new ArrayList<>();
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(maps))) {
             for (String l; (l = r.readLine()) != null;) {
@@ -120,7 +187,9 @@ final class ThorItems {
             }
         }
         how.regions = parts.size();
-        byte[] key = ThorFormats.LOTS.getBytes("US-ASCII");
+        String[] types = {ThorFormats.LOTS, ThorFormats.GRACES, ThorFormats.POINTS, ThorFormats.CONVS};
+        byte[] key = "_PARAM_ST".getBytes("US-ASCII");
+        Tables out = new Tables();
         int chunk = 1 << 20, keep = 8 << 20;   // a table ends with its name: the header lies before it
         byte[] b = new byte[keep + chunk], there = new byte[chunk / page * 8];
         long told = 0;
@@ -128,7 +197,7 @@ final class ThorItems {
             for (long[] part : parts) {
                 int held = 0;
                 for (long at = part[0]; at < part[1]; at += chunk) {
-                    if (System.currentTimeMillis() > deadline) { how.late = true; return null; }
+                    if (System.currentTimeMillis() > deadline) { how.late = true; return out; }
                     int n = (int) Math.min(chunk, part[1] - at), count = n / page;
                     if (pages != null) try { pages.seek(at / page * 8); pages.readFully(there, 0, count * 8); }
                     catch (IOException e) { held = 0; continue; }
@@ -152,15 +221,15 @@ final class ThorItems {
                         for (int i = Math.max(0, held - key.length + 1); i <= end - key.length; i++) {
                             int k = 0; while (k < key.length && b[i + k] == key[k]) k++;
                             if (k < key.length) continue;
-                            how.names++;
-                            for (int h = i - 0x40 & ~3; h >= 0; h -= 4) {
-                                if (b[h + 0x10] != (byte) (i - h) || ThorFormats.i64(b, h + 0x10) != i - h) continue;
-                                try {
-                                    Map<Integer, ThorFormats.Lot> t = ThorFormats.lots(b, h);
-                                    how.tables++;
-                                    if (knows(t, found)) return t;
-                                    break;
-                                } catch (IOException e) { /* a number that only looked like one */ }
+                            for (String type : types) {
+                                int start = i + key.length - type.length();   // where the whole name would begin
+                                if (start < 0 || !is(b, start, type)) continue;
+                                how.names++;
+                                for (int h = start - 0x40 & ~3; h >= 0; h -= 4) {
+                                    if (b[h + 0x10] != (byte) (start - h) || ThorFormats.i64(b, h + 0x10) != start - h) continue;
+                                    if (out.take(type, b, h, found)) { how.tables++; break; }
+                                }
+                                if (out.all()) return out;
                             }
                         }
                         held = Math.min(keep, end);
@@ -169,8 +238,10 @@ final class ThorItems {
                 }
             }
         }
-        return null;
+        return out;
     }
+
+    private static boolean is(byte[] b, int at, String s) { for (int i = 0; i < s.length(); i++) if (b[at + i] != s.charAt(i)) return false; return true; }
 
     /** Most of the treasures must be known to it */
     private static boolean knows(Map<Integer, ThorFormats.Lot> t, List<Found> found) {

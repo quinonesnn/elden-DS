@@ -22,7 +22,7 @@ Made for and tried on one AYN Thor Max. Other Thor models and other dual-screen 
 - **Quick slots:** your spell, weapons and items as the game shows them. Tap to use, slide to pick, hold a weapon or spell to block or charge.
 - **Warnings:** an item turns red at the edges on its last use and fully red when it is out. Torrent, spirit ashes and Memory of Grace are crossed out where the game does not allow them.
 - **Live map** with your position, graces and your own pins.
-- **Item map (not yet tried on a device):** treasures lying in the world, read from your own game, filtered by category and ticked off when picked up. Enemy drops, gifts and shops are not in it. Tap **Items** on the map.
+- **Item map:** treasures lying in the world, every site of grace, bosses and named places, read from your own game, with filters, search and check-off. Enemy drops, gifts, shops and NPCs are not in it. Tap **Show** on the map.
 - **Status:** HP, FP, stamina, runes and dropped runes.
 - **Quests and bosses** checklists, and a notepad.
 - **Stats:** frame rate, temperature and power.
