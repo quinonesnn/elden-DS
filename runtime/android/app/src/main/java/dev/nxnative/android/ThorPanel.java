@@ -44,7 +44,8 @@ final class ThorPanel {
         itemPics.put(key, b); return b;
     }
     interface Host { void act(int action); void use(int box, int place); void select(int box, int place); void rest(int box); void release(); void learn(); void graphics(int preset); void fps(int cap); void frameGen(boolean on); void redraw(); void pickImage();
-        void test(boolean costs); void option(int i); void driver(boolean asterwake); void threads(boolean on); void lighter(); void cool(int i); void coolTest(); }
+        void test(boolean costs); void option(int i); void driver(boolean asterwake); void threads(boolean on); void lighter(); void cool(int i); void coolTest(); void coolFirst(int answer); }
+    boolean ask;   // the one question of the first start, in place of the pages
     ThorSpeed speed; ThorCool cool; String heat = ""; boolean driverOn, driverNow, threadsOn; String driverInfo = "";
 
     static final String[] ACTS = {"Map", "Menu", "First item", "First spell", "Pouch up", "Pouch right", "Pouch down", "Pouch left", "First item + use", "Use item",
@@ -248,8 +249,8 @@ final class ThorPanel {
 
     private static final int TAB = 1, OFF = 2, ACT = 3, EDIT = 4, SLOTS = 5, ADD = 6, PICK = 7, RENAME = 8, LEFT = 9, RIGHT = 10, DELETE = 11, DONE = 12, ZOOM = 13, FOLLOW = 14, PIN = 15,
             PICTURE = 16, UNPIN = 17, SIDE = 18, QUEST = 19, STEP = 20, REGION = 21, BOSS = 22, GFX = 23, FPS = 24, GEN = 25, THEME = 26, TOGGLE = 27, NOTE = 28, NOTENEW = 29, NOTEDEL = 30,
-            KEY = 31, MAPAREA = 32, ORDER = 33, FITOFF = 34, REFIT = 35, CLEAR = 36, PAGE = 37, TEST = 38, OPTION = 39, DRIVER = 40, THREADS = 41, LIGHTER = 42, COOL = 43, COOLTEST = 44, BOX = 45, USEKEY = 46,
-            LOOT = 47, LOOTCAT = 48, LOOTHIDE = 49, LOOTMARK = 50;
+            KEY = 31, MAPAREA = 32, ORDER = 33, FITOFF = 34, REFIT = 35, CLEAR = 36, PAGE = 37, TEST = 38, OPTION = 39, DRIVER = 40, THREADS = 41, LIGHTER = 42, COOL = 43, COOLTEST = 44, BOX = 45, USEKEY = 46, ASK = 47,
+            LOOT = 48, LOOTCAT = 49, LOOTHIDE = 50, LOOTMARK = 51;
     private static final String[] TOGGLES = {"notes", "large", "hidebosses", "slim", "hidemap", "gamebars", "slowpouch", "wheel"};
 
     void draw(Canvas canvas, long now) {
@@ -265,7 +266,8 @@ final class ThorPanel {
             if (tab == NOTES && !store.on("notes", true)) tab = HOME;
             float end = low();
             reach = 0;
-            if (typed != null) keyboard();
+            if (ask) question();
+            else if (typed != null) keyboard();
             else {
                 if (tab == HOME) home(end); else if (tab == MAP) map(end); else if (tab == QUESTS) quests(end); else if (tab == SETTINGS) settings(end); else if (tab == STATS) stats(end); else notes(end);
                 tabs(end);
@@ -276,6 +278,24 @@ final class ThorPanel {
             }
             g.restore(); g = null;
         }
+    }
+    /** Asked once: whether to run cooler, and how far */
+    private void question() {
+        header("Run cooler?", "");
+        float y = wrap("Lower temperatures and longer battery. Pick what matters most to you:", M + 8, TOP + 34, 33, c[5], w - 2 * M - 16, true), b = h - FOOT - 24;
+        float foot = b - 62, gap = 16, tall = (foot - y - 2 * gap) / 3;
+        int some = 0, all = 0; for (ThorCool.Option o : cool.options) { if (ThorCool.chosen(o, 1)) some++; if (o.there()) all++; }
+        String[] s = {"Cooler and steady", "Coolest", "No thanks"};
+        String[][] n = {{"Turns on " + some + " of the " + all + " cooling options.", "On a Thor Max: about 74\u00B0C, steady 30 fps"}, {"Turns on all " + all + " cooling options.", "On a Thor Max: low to mid 60s \u00B0C, but slight fps dips"}, {"Leaves them all off.", "Runs hotter and uses more battery"}};
+        for (int i = 0; i < 3; i++, y += tall + gap) {
+            int answer = (i + 1) % 3; boolean p = held(ASK, answer), first = i == 0;
+            card(M, y, w - M, y + tall, first || p ? c[4] : edge, p ? c[2] : first ? mix(c[4], c[1], 0.16f) : c[1], false);
+            float m = y + tall / 2;
+            write(s[i], M + 30, m - 42, 40, c[4], 0, true, w - 2 * M - 60);
+            write(n[i][0], M + 30, m + 14, 31, c[5], 0, false, w - 2 * M - 60); write(n[i][1], M + 30, m + 62, 31, c[5], 0, false, w - 2 * M - 60);
+            zone(M, y, w - M, y + tall, ASK, answer);
+        }
+        write("Change it any time: Settings, then Speed", w / 2, b - 12, 29, c[6], 1, false, w - 2 * M - 16);
     }
     /** Where the tabs start */
     private float low() { return h - FOOT - TABS_TALL; }
@@ -1087,12 +1107,12 @@ final class ThorPanel {
     // ---- touch ----
 
     private Zone hit(float x, float y) { for (int i = zones.size() - 1; i >= 0; i--) { Zone z = zones.get(i); if (x >= z.l && x < z.r && y >= z.t && y < z.b) return z; } return null; }
-    private boolean mapped() { return tab == MAP && typed == null; }
+    private boolean mapped() { return tab == MAP && typed == null && !ask; }
 
     /** Another finger down while one is held: a button of the player's is pressed all the same. False: not on one */
     boolean also(float px, float py) {
         synchronized (store) {
-            if (dim || tab != HOME || editing || typed != null) return false;
+            if (dim || ask || tab != HOME || editing || typed != null) return false;
             Zone z = hit(px / u, py / u);
             if (z == null || z.id != ACT && z.id != BOX) return false;
             if (z.id == BOX) host.use(z.arg & 15, z.arg >> 4 == 15 ? -1 : z.arg >> 4); else host.act(z.arg & 255);
@@ -1143,6 +1163,7 @@ final class ThorPanel {
         switch (z.id) {
             case TAB: tab = a; editing = false; edited = -1; chosen = null; chosenItem = null; lootOpen = false; fitStep = 0; break;
             case OFF: dim = true; break;
+            case ASK: ask = false; host.coolFirst(a); break;
             case EDIT: if (edited >= 0) edited = -1; else editing = !editing; break;
             case SLOTS: edited = a; break;
             case ADD: store.buttons.add(new ThorStore.Button("", 0)); edited = store.buttons.size() - 1; store.touch(); break;

@@ -46,7 +46,7 @@ final class ThorScreen implements Application.ActivityLifecycleCallbacks, Displa
     private long begun; private boolean refused; private volatile boolean open;
     private File logs;
 
-    static void install(Application app) { ThorDriver.early(app); app.registerActivityLifecycleCallbacks(new ThorScreen()); }
+    static void install(Application app) { ThorSetup.install(app); ThorDriver.early(app); app.registerActivityLifecycleCallbacks(new ThorScreen()); }
 
     private static boolean ours(Activity a) { return a instanceof GameActivity && ThorData.TITLE.equals(a.getIntent().getStringExtra("title_id")); }
 
@@ -92,6 +92,8 @@ final class ThorScreen implements Application.ActivityLifecycleCallbacks, Displa
         cool.options[1].on = calm();
         if (store.on("cool", false)) { store.put("cool", 0); store.put("cool-gpu", 1); }   // test6 had this one alone
         for (ThorCool.Option o : cool.options) o.result = store.get("result-cool-" + o.key, "");
+        boolean cooled = false; for (ThorCool.Option o : cool.options) cooled |= store.on("cool-" + o.key, false);
+        panel.ask = !cooled && !store.on("cool-asked", false);
         ctl = new File(a.getExternalFilesDir(null), "ctl.txt");   // GameActivity's DM_CTL
         driverState();
         logs = LogProvider.dir(a);
@@ -410,6 +412,7 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
     };
     @Override public void coolSend(String line) { send(line); }
     @Override public void cool(int i) { ThorCool.Option o = cool.options[i]; set(o, !store.on("cool-" + o.key, false)); }
+    @Override public void coolFirst(int answer) { store.put("cool-asked", 1); for (ThorCool.Option o : cool.options) if (ThorCool.chosen(o, answer)) set(o, true); }
     private void set(ThorCool.Option c, boolean on) {
         store.put("cool-" + c.key, on ? 1 : 0); send(c.line(on));
         if (on && c.key.equals("gpu") && store.on("speed-clock", false)) { store.put("speed-clock", 0); for (ThorSpeed.Option o : speed.options) if (o.key.equals("clock")) send(o.send(false)); }   // the opposite wish
@@ -576,53 +579,74 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
     private ThorJoin join; private Tiles tiles;
     private File cache;
     private final class Bars implements Runnable { final ThorHudArt h; Bars(ThorHudArt h) { this.h = h; } @Override public void run() { panel.hud = h; if ((panel.tab == ThorPanel.HOME || panel.tab == ThorPanel.SETTINGS) && !panel.dim) redraw(); } }
-    /** The item map's list: from the file of an earlier run, else read once from the game package and the running game */
-    private final class Loot implements Runnable {
+    /** The item map's list: from the file of an earlier run, else read once from the game package and the running game. Each step is shown and written to items-report.txt */
+    private final class Loot implements Runnable, ThorData.Log {
         private static final String FILE = "items-map.tsv";
         private final File game;
+        private final long begun = SystemClock.uptimeMillis();
+        private java.io.FileWriter report;
         Loot(File game) { this.game = game; }
         private void say(final String s) { ui.post(new Runnable() { @Override public void run() { loot(s); } }); }
+        private void report(String s) {
+            note("second screen: item map: " + s);
+            if (report != null) try { report.write((SystemClock.uptimeMillis() - begun) / 1000 + "s  " + s + "\n"); report.flush(); } catch (IOException e) { report = null; }
+        }
+        @Override public void line(String s) { say(s); report(s); }
         @Override public void run() {
             try {
                 File kept = new File(store.dir, FILE);
                 java.util.List<ThorItems.Item> list = kept.isFile() ? ThorItems.load(ThorStore.lines(new java.io.FileInputStream(kept))) : null;
-                if (list == null || list.isEmpty()) list = read();
+                if (list == null || list.isEmpty()) {
+                    report = new java.io.FileWriter(new File(store.dir, "items-report.txt"));
+                    list = read();
+                }
                 if (list == null) return;
                 final java.util.List<ThorItems.Item> ready = list;
                 work.post(new Runnable() { @Override public void run() { listed(ready); } });
-            } catch (IOException | RuntimeException | LinkageError | OutOfMemoryError e) { note("second screen: item map: " + e); say("Item map: could not be read"); }
-            catch (InterruptedException e) { /* the game is going */ }
+            } catch (InterruptedException e) { /* the game is going */ }
+            catch (Throwable e) { report(android.util.Log.getStackTraceString(e)); say("Item map failed: see items-report.txt"); }   // nothing here may end the game
+            finally { if (report != null) try { report.close(); } catch (IOException e) { /* written as far as it got */ } }
         }
         private java.util.List<ThorItems.Item> read() throws IOException, InterruptedException {
+            say("Item map: waiting for your character");
             while (status == null) Thread.sleep(5000);   // in the world the game's tables are loaded
-            say("Item map: reading your game\u2026");
+            line("Item map: listing game files");
             System.loadLibrary("er_dcx"); System.loadLibrary("thormap");
             java.util.Map<String, Object[]> msbs = new java.util.TreeMap<>(), texts = new java.util.TreeMap<>();
             ThorItems.files(game, msbs, texts);
+            report(msbs.size() + " map files, " + texts.size() + " text files " + texts.keySet());
             java.util.List<ThorItems.Found> found = new java.util.ArrayList<>();
-            int bad = 0;
+            int bad = 0, done = 0;
             for (java.util.Map.Entry<String, Object[]> e : msbs.entrySet()) {
+                if (done++ % 50 == 0) say("Item map: reading map " + done + " of " + msbs.size());
                 try { ThorItems.add(found, ThorItems.block(e.getKey()), ThorFormats.treasures(bytes(e.getValue()))); }
-                catch (IOException | RuntimeException x) { if (bad++ < 5) note("second screen: item map: " + e.getKey() + ": " + x); }
+                catch (IOException | RuntimeException x) { if (bad++ < 5) report(e.getKey() + ": " + x); }
             }
-            note("second screen: item map: " + msbs.size() + " map files, " + bad + " unread, " + found.size() + " treasures, " + texts.size() + " text files");
-            if (found.isEmpty()) { say("Item map: no map files found in your game"); return null; }
+            report(found.size() + " treasures, " + bad + " maps unread");
+            if (found.isEmpty()) { say(msbs.isEmpty() ? "Item map: no map files in your game" : "Item map: map files could not be read"); return null; }
+            line("Item map: reading item names");
             java.util.Map<Integer, java.util.Map<Integer, String>> names = new HashMap<>();
             String[] files = {"GoodsName", "WeaponName", "ProtectorName", "AccessoryName", "GemName"};
-            for (Object[] t : texts.values()) {
-                java.util.Map<String, byte[]> in = new java.util.TreeMap<>(ThorFormats.bundle(bytes(t)));
-                for (java.util.Map.Entry<String, byte[]> f : in.entrySet()) for (int k = 0; k < files.length; k++) {
-                    if (!f.getKey().startsWith(files[k])) continue;
-                    java.util.Map<Integer, String> to = names.get(k + 1);
-                    if (to == null) names.put(k + 1, to = new HashMap<Integer, String>());
-                    ThorFormats.texts(f.getValue(), to);
-                }
+            for (java.util.Map.Entry<String, Object[]> t : texts.entrySet()) {
+                try {
+                    java.util.Map<String, byte[]> in = new java.util.TreeMap<>(ThorFormats.bundle(bytes(t.getValue())));
+                    for (java.util.Map.Entry<String, byte[]> f : in.entrySet()) for (int k = 0; k < files.length; k++) {
+                        if (!f.getKey().startsWith(files[k])) continue;
+                        java.util.Map<Integer, String> to = names.get(k + 1);
+                        if (to == null) names.put(k + 1, to = new HashMap<Integer, String>());
+                        ThorFormats.texts(f.getValue(), to);
+                    }
+                } catch (IOException | RuntimeException x) { report(t.getKey() + ": " + x); }   // those items go unnamed
             }
-            java.util.Map<Integer, ThorFormats.Lot> lots = ThorItems.best(ThorItems.tables("/proc/self/maps", memory, ThorScreen.this), found);
+            line("Item map: searching memory for the loot table");
+            ThorItems.Search how = new ThorItems.Search();
+            java.util.Map<Integer, ThorFormats.Lot> lots = ThorItems.table("/proc/self/maps", memory, "/proc/self/pagemap",
+                    (int) android.system.Os.sysconf(android.system.OsConstants._SC_PAGESIZE), found, System.currentTimeMillis() + 300000, how, this);
+            report("searched " + (how.scanned >> 20) + " MB of " + how.regions + " regions: the name " + how.names + " times, " + how.tables + " tables" + (how.late ? ", out of time" : ""));
             if (lots == null) { say("Item map: the loot table was not found"); return null; }
             java.util.List<ThorItems.Item> list = ThorItems.join(found, lots, names);
-            note("second screen: item map: " + list.size() + " items");
-            if (list.isEmpty()) return null;
+            report(list.size() + " items");
+            if (list.isEmpty()) { say("Item map: no items in the loot table"); return null; }
             store.write(FILE, ThorItems.save(list));
             return list;
         }

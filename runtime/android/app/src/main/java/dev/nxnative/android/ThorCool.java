@@ -16,9 +16,12 @@ final class ThorCool {
     interface Host { void coolSend(String line); void coolDone(); }
 
     final Option[] options = {
-        new Option("gpu", "DM_VK_GPU_FLOOR", "0", "", "Let the GPU slow down", "It picks its own speed. Best with a 30 cap"),
+        new Option("gpu", "DM_VK_GPU_FLOOR", "0", "", "Let the GPU slow down", "It picks its own speed. 30 fps can dip to 29 now and then"),
         new Option("core", "DM_VK_AFF_ALL", null, "255", "Stay off the hottest CPU core", "Uses the other cores, which need less power"),
         new Option("wait", "DM_VK_ENC_SPIN", "20", "", "Rest sooner between jobs", "A graphics thread sleeps instead of idling awake")};
+
+    /** The first start's answer: 1 those that held a steady 30 on a Thor Max, 2 all, with the GPU one, which was cooler still but dipped now and then */
+    static boolean chosen(Option o, int answer) { return o.there() && (answer == 2 || answer == 1 && !o.key.equals("gpu")); }
 
     static final long SETTLE = 8000, READ = 17000;
     private final Host host;

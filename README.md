@@ -26,7 +26,8 @@ Made for and tried on one AYN Thor Max. Other Thor models and other dual-screen 
 - **Status:** HP, FP, stamina, runes and dropped runes.
 - **Quests and bosses** checklists, and a notepad.
 - **Stats:** frame rate, temperature and power.
-- **Themes**, and optional cooling settings.
+- **Themes** for the bottom screen.
+- **Run cooler:** asked once at the first start, and changed any time under **Settings > Speed**. On one Thor Max, two of the three options averaged about 74°C at a steady 30 fps; all three ran in the low to mid 60s with slight dips.
 - **Pictures from your own game:** bars, item pictures and the map are read from your copy, on your device.
 
 ## Install
@@ -40,6 +41,7 @@ To update, use the update check in the app, or install the new APK over the old 
 
 ## Good to know
 
+- The first time you open the app, it asks whether to use the setup that held 30 fps on a Thor Max: 720p, 87.5% 3D resolution, a 30 fps cap, and all graphics settings at 0 except shadows and lighting at 1. You can change any of it later in the app's game settings.
 - Picking an item or spell on the bottom screen writes which slot is selected into the running game's memory. Nothing else is written. Keep a save backup all the same.
 - If tapping an item does the wrong thing, try **Settings > Button that uses items in the game**.
 - If an item is crossed out but should work, hold it for half a second to use it anyway.

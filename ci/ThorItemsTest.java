@@ -56,9 +56,16 @@ public class ThorItemsTest {
         File dir = new File(args[0]); File mem = new File(dir, "mem"), maps = new File(dir, "maps");
         try (RandomAccessFile f = new RandomAccessFile(mem, "rw")) { f.setLength(0x20000); f.seek(0x3000); f.write(table); }
         try (PrintWriter w = new PrintWriter(maps)) { w.println("00001000-00020000 rw-p 00000000 00:00 0"); }
-        List<Map<Integer, ThorFormats.Lot>> tables = ThorItems.tables(maps.getPath(), mem.getPath(), new ThorData.Log() { public void line(String s) {} });
-        check(tables.size() == 1 && ThorItems.best(tables, found) != null, "the table found by scanning memory");
-
+        ThorData.Log quiet = new ThorData.Log() { public void line(String s) {} };
+        long later = System.currentTimeMillis() + 60000;
+        ThorItems.Search how = new ThorItems.Search();
+        check(ThorItems.table(maps.getPath(), mem.getPath(), null, 4096, found, later, how, quiet) != null && how.tables == 1, "the table found by scanning memory");
+        File there = new File(dir, "pagemap");   // the table's page (3) is there, all others only reserved
+        try (RandomAccessFile f = new RandomAccessFile(there, "rw")) { f.setLength(0); f.setLength(0x20 * 8); f.seek(3 * 8 + 7); f.write(0x80); }
+        how = new ThorItems.Search();
+        check(ThorItems.table(maps.getPath(), mem.getPath(), there.getPath(), 4096, found, later, how, quiet) != null && how.scanned == 4096, "only the pages in use are read");
+        how = new ThorItems.Search();
+        check(ThorItems.table(maps.getPath(), mem.getPath(), null, 4096, found, 0, how, quiet) == null && how.late, "gives up at the deadline");
         Map<Integer, String> goods = new HashMap<>(), weapons = new HashMap<>();
         ThorFormats.texts(fmg(10010, "Golden Seed"), goods); ThorFormats.texts(fmg(1000000, "Dagger"), weapons);
         Map<Integer, Map<Integer, String>> names = new HashMap<>(); names.put(1, goods); names.put(2, weapons);

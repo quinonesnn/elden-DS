@@ -100,53 +100,82 @@ final class ThorItems {
 
     // ---- the item lot table in the running game's memory ----
 
+    /** How the search went, for the report */
+    static final class Search { long scanned; int regions, names, tables; boolean late; }
+
     /**
-     * Every item lot table found: the type's name is looked for in the process's own writable memory, then the table header that points at it. The game has two of this
-     * type (map lots and enemy lots); the caller takes the one that knows the treasures
+     * The map lots' table, looked for in the process's own writable memory: first the type's name, then the table header that points at it. The game has two tables of this
+     * type (map lots and enemy lots); the first that knows most of the treasures is taken. A game runtime reserves far more addresses than it uses, so only pages that are
+     * there (pagemap: in memory or swapped) are read; without a pagemap all are. Gives up at the deadline
      */
-    static List<Map<Integer, ThorFormats.Lot>> tables(String maps, String memory, ThorData.Log log) throws IOException {
-        List<Map<Integer, ThorFormats.Lot>> out = new ArrayList<>();
+    static Map<Integer, ThorFormats.Lot> table(String maps, String memory, String pagemap, int page, List<Found> found, long deadline, Search how, ThorData.Log log) throws IOException {
         List<long[]> parts = new ArrayList<>();
         try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(maps))) {
             for (String l; (l = r.readLine()) != null;) {
                 String[] p = l.split("\\s+");
-                if (p.length < 2 || !p[1].startsWith("rw") || p.length > 5 && p[5].startsWith("/dev/")) continue;   // never a device's memory
+                if (p.length < 2 || !p[1].startsWith("rw") || p.length > 5 && p[5].matches("/dev/(kgsl|mali|dri|nvhost).*")) continue;   // never the GPU's memory
                 int dash = p[0].indexOf('-');
                 long from = Long.parseUnsignedLong(p[0].substring(0, dash), 16), to = Long.parseUnsignedLong(p[0].substring(dash + 1), 16);
                 if (from > 0 && to > from) parts.add(new long[] {from, to});
             }
         }
+        how.regions = parts.size();
         byte[] key = ThorFormats.LOTS.getBytes("US-ASCII");
-        int chunk = 4 << 20, keep = 8 << 20;   // a table ends with its name: the header lies before it
-        byte[] b = new byte[keep + chunk];
-        try (RandomAccessFile mem = new RandomAccessFile(memory, "r")) {
+        int chunk = 1 << 20, keep = 8 << 20;   // a table ends with its name: the header lies before it
+        byte[] b = new byte[keep + chunk], there = new byte[chunk / page * 8];
+        long told = 0;
+        try (RandomAccessFile mem = new RandomAccessFile(memory, "r"); RandomAccessFile pages = pagemap == null ? null : new RandomAccessFile(pagemap, "r")) {
             for (long[] part : parts) {
                 int held = 0;
-                for (long at = part[0]; at < part[1] && out.size() < 8; at += chunk) {
-                    int n = (int) Math.min(chunk, part[1] - at);
-                    try { mem.seek(at); mem.readFully(b, held, n); } catch (IOException e) { held = 0; continue; }
-                    int end = held + n;
-                    for (int i = Math.max(0, held - key.length + 1); i <= end - key.length; i++) {
-                        int k = 0; while (k < key.length && b[i + k] == key[k]) k++;
-                        if (k < key.length) continue;
-                        for (int h = i - 0x40 & ~3; h >= 0; h -= 4) {
-                            if (b[h + 0x10] != (byte) (i - h) || ThorFormats.i64(b, h + 0x10) != i - h) continue;
-                            try { out.add(ThorFormats.lots(b, h)); log.line("item map: a lot table of " + out.get(out.size() - 1).size() + " rows"); break; }
-                            catch (IOException e) { /* a number that only looked like one */ }
+                for (long at = part[0]; at < part[1]; at += chunk) {
+                    if (System.currentTimeMillis() > deadline) { how.late = true; return null; }
+                    int n = (int) Math.min(chunk, part[1] - at), count = n / page;
+                    if (pages != null) try { pages.seek(at / page * 8); pages.readFully(there, 0, count * 8); }
+                    catch (IOException e) { held = 0; continue; }
+                    for (int from = 0; from < n;) {
+                        int to = n;
+                        if (pages != null) {   // one run of pages that are there; bit 63 in memory, bit 62 swapped
+                            int i = from / page;
+                            while (i < count && (there[i * 8 + 7] & 0xC0) == 0) i++;
+                            if (i * page > from) held = 0;
+                            if (i >= count) break;
+                            from = i * page;
+                            while (i < count && (there[i * 8 + 7] & 0xC0) != 0) i++;
+                            to = i * page;
                         }
+                        int len = to - from;
+                        try { mem.seek(at + from); mem.readFully(b, held, len); } catch (IOException e) { held = 0; from = to; continue; }
+                        from = to;
+                        how.scanned += len;
+                        if (how.scanned - told >= 256L << 20) { told = how.scanned; log.line("Item map: searching memory, " + (told >> 20) + " MB"); }
+                        int end = held + len;
+                        for (int i = Math.max(0, held - key.length + 1); i <= end - key.length; i++) {
+                            int k = 0; while (k < key.length && b[i + k] == key[k]) k++;
+                            if (k < key.length) continue;
+                            how.names++;
+                            for (int h = i - 0x40 & ~3; h >= 0; h -= 4) {
+                                if (b[h + 0x10] != (byte) (i - h) || ThorFormats.i64(b, h + 0x10) != i - h) continue;
+                                try {
+                                    Map<Integer, ThorFormats.Lot> t = ThorFormats.lots(b, h);
+                                    how.tables++;
+                                    if (knows(t, found)) return t;
+                                    break;
+                                } catch (IOException e) { /* a number that only looked like one */ }
+                            }
+                        }
+                        held = Math.min(keep, end);
+                        System.arraycopy(b, end - held, b, 0, held);
                     }
-                    held = Math.min(keep, end);
-                    System.arraycopy(b, end - held, b, 0, held);
                 }
             }
         }
-        return out;
+        return null;
     }
 
-    static Map<Integer, ThorFormats.Lot> best(List<Map<Integer, ThorFormats.Lot>> tables, List<Found> found) {
-        Map<Integer, ThorFormats.Lot> best = null; int most = 0;
-        for (Map<Integer, ThorFormats.Lot> t : tables) { int n = 0; for (Found f : found) if (t.containsKey(f.t.lot)) n++; if (n > most) { most = n; best = t; } }
-        return most * 2 > found.size() ? best : null;   // most of the treasures must be known to it
+    /** Most of the treasures must be known to it */
+    private static boolean knows(Map<Integer, ThorFormats.Lot> t, List<Found> found) {
+        int n = 0; for (Found f : found) if (t.containsKey(f.t.lot)) n++;
+        return n * 2 > found.size();
     }
 
     /** Reads the map files and texts out of the game package, its update and add-ons; a later one's file replaces an earlier one's */
