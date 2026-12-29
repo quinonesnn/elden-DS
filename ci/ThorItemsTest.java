@@ -149,6 +149,7 @@ public class ThorItemsTest {
         List<ThorItems.Item> dropped = new ArrayList<>();
         ThorItems.drops(dropped, folk, kinds, enemy, lots, names(10010, "Golden Seed", 1000000, "Dagger"));
         check(dropped.size() == 1 && dropped.get(0).how == ThorItems.DROPPED && dropped.get(0).name.equals("Dagger") && dropped.get(0).key().equals("drop\t7000"), "a drop where its owner stands");
+        check(ThorItems.load(ThorItems.save(dropped)).get(0).y == dropped.get(0).y && !Float.isNaN(dropped.get(0).y), "its height, kept");
         check(ThorItems.load(ThorItems.save(more)).get(0).wx == more.get(0).wx, "world positions kept");
         Map<Integer, String> goods = new HashMap<>(), weapons = new HashMap<>();
         ThorFormats.texts(fmg(10010, "Golden Seed"), goods); ThorFormats.texts(fmg(1000000, "Dagger"), weapons);

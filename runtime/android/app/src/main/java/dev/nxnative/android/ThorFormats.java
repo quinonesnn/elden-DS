@@ -14,7 +14,7 @@ import java.util.Map;
 final class ThorFormats {
     static final class Treasure { int lot; float x, y, z; }
     /** A grace or a named point of the world map: where it lies in its block's metres, the flag that lights or reveals it, and its name's number */
-    static final class Point { int row, flag, block, text; float x, z; }
+    static final class Point { int row, flag, block, text; float x, y, z; }
     /** How a block with a frame of its own lies in another's: a place of it, and the same place there */
     static final class Conv { int src, dst; float sx, sz, dx, dz; }
     /** A character placed in a block; talk is 0 for one with nothing to say */
@@ -179,7 +179,7 @@ final class ThorFormats {
         for (Map.Entry<Integer, Integer> e : rows(b, from, type, bytes).entrySet()) {
             int d = e.getValue();
             Point p = new Point(); p.row = e.getKey(); p.flag = i32(b, d + flag); p.block = block(b, d + 0x20, d + 0x21, d + 0x22);
-            p.x = f32(b, d + 0x24); p.z = f32(b, d + 0x2C); p.text = i32(b, d + 0x30);
+            p.x = f32(b, d + 0x24); p.y = f32(b, d + 0x28); p.z = f32(b, d + 0x2C); p.text = i32(b, d + 0x30);
             if (p.text > 0 && p.block >>> 24 >= 10) out.add(p);
         }
         return out;

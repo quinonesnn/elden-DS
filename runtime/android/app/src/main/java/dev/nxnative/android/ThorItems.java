@@ -22,6 +22,8 @@ final class ThorItems {
     static final class Item {
         /** lot: the number of what it was read from; wa, wx, wz: the same spot on the world's map, wa 0 when the game gives none */
         int lot, flag, area, cat, wa; float x, z, wx, wz; String name;
+        /** Height in its block's metres; NaN when not known */
+        float y = Float.NaN;
         /** how: LIES or DROPPED. wares: what a merchant sells, or "" */
         int how; String wares = "";
         /** What a tick by hand is kept under. A boss's is the one the list of bosses uses */
@@ -29,7 +31,7 @@ final class ThorItems {
     }
 
     /** A treasure with the block it was read from, before its contents are known */
-    static final class Found { ThorFormats.Treasure t; int area; float x, z; }
+    static final class Found { ThorFormats.Treasure t; int area; float x, y, z; }
 
     /** The block's number from a map file's name (m60_42_36_00.msb.dcx), or 0 */
     static int block(String name) {
@@ -41,7 +43,7 @@ final class ThorItems {
     static void add(List<Found> to, int block, List<ThorFormats.Treasure> list) {
         for (ThorFormats.Treasure t : list) {
             ThorData.Place p = ThorData.place(block, t.x, t.y, t.z);
-            Found f = new Found(); f.t = t; f.area = p.area; f.x = p.x; f.z = p.z; to.add(f);
+            Found f = new Found(); f.t = t; f.area = p.area; f.x = p.x; f.y = p.y; f.z = p.z; to.add(f);
         }
     }
 
@@ -63,7 +65,7 @@ final class ThorItems {
             if (seen.put(f.t.lot, true) != null) continue;   // the same treasure in another version of the block
             Item it = contents(f.t.lot, lots, names, false);
             if (it == null) continue;
-            it.area = f.area; it.x = f.x; it.z = f.z;
+            it.area = f.area; it.x = f.x; it.z = f.z; it.y = f.y;
             out.add(it);
         }
         return out;
@@ -112,7 +114,7 @@ final class ThorItems {
                 Item it = contents(lot, table, names, true);
                 if (it == null || !had.add(it.flag)) continue;
                 ThorData.Place p = ThorData.place(block.getKey(), c.x, c.y, c.z);
-                it.how = DROPPED; it.area = p.area; it.x = p.x; it.z = p.z; to.add(it);
+                it.how = DROPPED; it.area = p.area; it.x = p.x; it.z = p.z; it.y = p.y; to.add(it);
             }
         }
     }
@@ -127,7 +129,7 @@ final class ThorItems {
     }
 
     private static Item item(int cat, int id, int flag, ThorData.Place p, float x, float z, String name) {
-        Item i = new Item(); i.cat = cat; i.lot = id; i.flag = flag; i.area = p.area; i.x = x; i.z = z; i.name = name; return i;
+        Item i = new Item(); i.cat = cat; i.lot = id; i.flag = flag; i.area = p.area; i.x = x; i.z = z; i.y = p.y; i.name = name; return i;
     }
 
     /** Graces or map points with their names; one without a name, or named like one already listed at the same spot, is left out */
@@ -135,7 +137,7 @@ final class ThorItems {
         for (ThorFormats.Point p : list) {
             String name = names == null ? null : names.get(p.text);
             if (name == null) continue;
-            ThorData.Place at = ThorData.place(p.block, p.x, 0, p.z);
+            ThorData.Place at = ThorData.place(p.block, p.x, p.y == 0 ? Float.NaN : p.y, p.z);
             boolean twice = false;
             for (Item i : to) if (i.area == at.area && Math.abs(i.x - at.x) < 60 && Math.abs(i.z - at.z) < 60 && i.name.equals(name)) { twice = true; break; }
             if (!twice) to.add(item(cat, p.row, cat == GRACE ? p.flag : 0, at, at.x, at.z, name));
@@ -197,7 +199,7 @@ final class ThorItems {
     static List<String> save(List<Item> items) {
         List<String> out = new ArrayList<>();
         for (Item i : items) out.add(i.lot + "\t" + i.flag + "\t" + i.area + "\t" + i.cat + "\t" + i.x + "\t" + i.z + "\t" + i.wa + "\t" + i.wx + "\t" + i.wz + "\t" + i.how + "\t"
-                + i.name.replace('\t', ' ') + "\t" + i.wares.replace('\t', ' '));
+                + i.name.replace('\t', ' ') + "\t" + i.wares.replace('\t', ' ') + "\t" + i.y);
         return out;
     }
     static List<Item> load(List<String> lines) {
@@ -207,7 +209,7 @@ final class ThorItems {
             try {
                 Item i = new Item(); i.lot = Integer.parseInt(p[0]); i.flag = Integer.parseInt(p[1]); i.area = Integer.parseInt(p[2]); i.cat = Integer.parseInt(p[3]);
                 i.x = Float.parseFloat(p[4]); i.z = Float.parseFloat(p[5]); i.wa = Integer.parseInt(p[6]); i.wx = Float.parseFloat(p[7]); i.wz = Float.parseFloat(p[8]);
-                i.how = Integer.parseInt(p[9]); i.name = p[10]; i.wares = p[11];
+                i.how = Integer.parseInt(p[9]); i.name = p[10]; i.wares = p[11]; i.y = Float.parseFloat(p[12]);
                 if (i.cat >= 0 && i.cat < CATS.length) out.add(i);
             } catch (RuntimeException e) { /* a line cut short */ }
         }

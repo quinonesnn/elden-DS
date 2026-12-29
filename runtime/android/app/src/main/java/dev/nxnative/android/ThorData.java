@@ -367,6 +367,80 @@ final class ThorData {
             return out.isEmpty() ? null : out;
         } catch (IOException e) { return null; }
     }
+    // ---- everything carried: lists of {handle, item ID, count, ...}, 24 bytes each; and the chest's, in an object of its own ----
+
+    private long bagOf; private final java.util.ArrayList<Long> lists = new java.util.ArrayList<>(); private long bagTry; private int bagTurns;
+    String bagWords = "not yet";
+    private static final int[] KIND = {0, 1, 2, 4, 8};   // an ID's kind by its handle's, from 8: weapon, armor, talisman, goods, ash of war
+    private static boolean held(byte[] b, int o) {
+        int h = i32(b, o), id = i32(b, o + 4), n = i32(b, o + 8), k = (h >>> 28) - 8, v = id & 0x0FFFFFFF;
+        if (k < 0 || k > 4 || id >>> 28 != KIND[k] || n <= 0 || n > 9999 || v == 0) return false;
+        if (k == 2 || k == 3) return (h & 0x0FFFFFFF) == v && v < 10000000;   // these have no object of their own: the handle is the number
+        return n < 1000 && (h & 0x0FFFFFFF) != 0 && v >= 10000 && v < 100000000;
+    }
+    private static boolean none(byte[] b, int o) { int h = i32(b, o), id = i32(b, o + 4); return (h == 0 || h == -1) && (id == 0 || id == -1); }
+    /** Where a list begins in these bytes, or -1: two things held in a row, then back over what is before them */
+    private static int listIn(byte[] b) {
+        for (int o = 0; o + 48 <= b.length; o += 4) if (held(b, o) && held(b, o + 24)) { while (o >= 24 && (held(b, o - 24) || none(b, o - 24))) o -= 24; return o; }
+        return -1;
+    }
+    private void addList(long at) { if (!lists.contains(at)) lists.add(at); }
+    private void findLists(long g) throws IOException {
+        lists.clear();
+        byte[] b = bytes(g + 0x300, 0x1800);
+        int in = listIn(b); if (in >= 0) addList(g + 0x300 + in);
+        HashSet<Long> seen = new HashSet<>();
+        for (int p = 0; p + 8 <= b.length; p += 8) {
+            long v = i64(b, p); if (!points(v) || !seen.add(clean(v))) continue; v = clean(v);
+            if (v >= base && v < base + size) continue;
+            byte[] c; try { c = bytes(v, 0x600); } catch (IOException e) { continue; }
+            int i = listIn(c); if (i >= 0) { addList(v + i); continue; }
+            long type = clean(i64(c, 0)); if (type < base || type >= base + size) continue;   // an object of the game's: the chest is one, with its lists behind it
+            for (int q = 8; q < 0xA0; q += 8) {
+                long w = i64(c, q); if (!points(w) || !seen.add(clean(w))) continue; w = clean(w);
+                if (w >= base && w < base + size) continue;
+                try { int k = listIn(bytes(w, 0x600)); if (k >= 0) addList(w + k); } catch (IOException e) { /* the next one */ }
+            }
+        }
+        bagOf = g;
+        log.line(String.format(Locale.ROOT, "bag: %d lists", lists.size()));
+    }
+    /** What a collection's list calls this: a letter and a number, without upgrades and affinities */
+    static String key(int id) {
+        int v = id & 0x0FFFFFFF;
+        switch (id >>> 28) {
+            case 0: return "w" + v / 10000; case 1: return "a" + v; case 2: return "t" + v; case 8: return "x" + v;
+            default: return v >= 200000 && v < 300000 ? "s" + v / 1000 * 1000 : "g" + v;
+        }
+    }
+    private HashSet<String> bagWas = new HashSet<>();
+    /** Everything carried or in the chest that was there at the last reading too, or null */
+    HashSet<String> bag(long now) {
+        if (base == 0 || failed) return null;
+        try {
+            long g = pointer(pointer(base + GAME) + 8);
+            if (g != bagOf || lists.isEmpty() || bagTurns++ % 6 == 5) { if (now < bagTry) return null; bagTry = now + 9000; if (g != bagOf) bagWas.clear(); findLists(g); }
+            HashSet<String> out = new HashSet<>();
+            for (long at : lists) {
+                boolean on = true;
+                for (int part = 0; part < 21 && on; part++) {
+                    byte[] b; try { b = bytes(at + part * 3072L, 3072); } catch (IOException e) { break; }
+                    for (int o = 0; o < 3072 && on; o += 24) if (held(b, o)) out.add(key(i32(b, o + 4))); else on = none(b, o);   // another shape: the list is over
+                }
+            }
+            bagWords = lists.isEmpty() ? "not found" : out.size() + " kinds in " + lists.size() + (lists.size() == 1 ? " list" : " lists");
+            HashSet<String> both = new HashSet<>(out); both.retainAll(bagWas); bagWas = out;
+            return both.isEmpty() ? null : both;
+        } catch (IOException e) { return null; }
+    }
+    /** A mark for the character being played, made from the name (PC: 16 letters at +0x9C); "0" when there is none */
+    String character() {
+        try {
+            byte[] b = bytes(pointer(pointer(base + GAME) + 8) + 0x9C, 32); int h = 7, n = 0;
+            for (; n < 16; n++) { int c = b[2 * n] & 255 | (b[2 * n + 1] & 255) << 8; if (c == 0) break; if (c < 32 || c >= 0xD800 && c < 0xF900 || c >= 0xFFF0) return "0"; h = h * 31 + c; }
+            return n == 0 ? "0" : Integer.toHexString(h);
+        } catch (IOException e) { return "0"; }
+    }
     int listAt() { return slotsAt; }
     boolean itemsFound() { return slotsAt != NONE; }
 

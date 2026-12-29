@@ -1,0 +1,1508 @@
+# Names and numbers from ERDB (MIT, Copyright (c) 2021 Filip Tomaszewski), base game. w weapon / 10000, a armor, t talisman, x ash of war, s spirit ash, g the rest
+@Weapons
+w3320	Academy Glintstone Staff
+w307	Alabaster Lord's Sword
+w4101	Albinauric Bow
+w3319	Albinauric Staff
+w504	Antspur Rapier
+w4308	Arbalest
+w3313	Astrologer's Staff
+w2305	Axe of Godfrey
+w1504	Axe of Godrick
+w3323	Azur's Glintstone Staff
+w704	Bandit's Curved Sword
+w308	Banished Knight's Greatsword
+w1803	Banished Knight's Halberd
+w300	Bastard Sword
+w1303	Bastard's Stars
+w1400	Battle Axe
+w1202	Battle Hammer
+w1215	Beastclaw Greathammer
+w808	Beastman's Cleaver
+w701	Beastman's Curved Sword
+w4107	Black Bow
+w101	Black Knife
+w116	Blade of Calling
+w314	Blasphemous Blade
+w2202	Bloodhound Claws
+w803	Bloodhound's Fang
+w114	Bloodstained Dagger
+w600	Bloody Helice
+w1609	Bolt of Gransax
+w1219	Brick Hammer
+w202	Broadsword
+w1512	Butchering Knife
+w2100	Caestus
+w221	Cane Sword
+w3317	Carian Glintblade Staff
+w3321	Carian Glintstone Staff
+w218	Carian Knight's Sword
+w3309	Carian Regal Scepter
+w1406	Celebrant's Cleaver
+w1606	Celebrant's Rib-Rake
+w106	Celebrant's Sickle
+w1213	Celebrant's Skull
+w1304	Chainlink Flail
+w111	Cinquedea
+w2113	Cipher Pata
+w3404	Clawmark Seal
+w1603	Clayman's Harpoon
+w318	Claymore
+w501	Cleanrot Knight's Sword
+w1604	Cleanrot Spear
+w2111	Clinging Bone
+w1101	Club
+w211	Coded Sword
+w1804	Commander's Standard
+w4005	Composite Bow
+w1217	Cranial Vessel Candlestand
+w4311	Crepus's Black-Key Crossbow
+w1503	Crescent Moon Axe
+w1611	Cross-Naginata
+w105	Crystal Knife
+w1602	Crystal Spear
+w3304	Crystal Staff
+w215	Crystal Sword
+w1103	Curved Club
+w1208	Curved Great Club
+w100	Dagger
+w309	Dark Moon Greatsword
+w1612	Death Ritual Spear
+w320	Death's Poker
+w3306	Demi-Human Queen's Staff
+w1220	Devourer's Scepter
+w3312	Digger's Staff
+w802	Dismounter
+w3408	Dragon Communion Seal
+w2306	Dragon Greatclaw
+w1814	Dragon Halberd
+w604	Dragon King's Cragblade
+w907	Dragonscale Blade
+w2304	Duelist Greataxe
+w710	Eclipse Shotel
+w1005	Eleonora's Poleblade
+w2303	Envoy's Greathorn
+w1110	Envoy's Horn
+w1216	Envoy's Long Horn
+w115	Erdsteel Dagger
+w4103	Erdtree Bow
+w4203	Erdtree Greatbow
+w3407	Erdtree Seal
+w500	Estoc
+w1508	Executioner's Greataxe
+w700	Falchion
+w2308	Fallingstar Beast Jaw
+w1302	Family Heads
+w3400	Finger Seal
+w1301	Flail
+w305	Flamberge
+w706	Flowing Curved Sword
+w301	Forked Greatsword
+w1401	Forked Hatchet
+w3409	Frenzied Flame Seal
+w505	Frozen Needle
+w4306	Full Moon Crossbow
+w1514	Gargoyle's Black Axe
+w1009	Gargoyle's Black Blades
+w1816	Gargoyle's Black Halberd
+w321	Gargoyle's Blackblade
+w1513	Gargoyle's Great Axe
+w319	Gargoyle's Greatsword
+w1815	Gargoyle's Halberd
+w1008	Gargoyle's Twinblade
+w3305	Gelmir Glintstone Staff
+w2310	Ghiza's Wheel
+w2006	Giant's Red Braid
+w3402	Giant's Seal
+w2311	Giant-Crusher
+w1809	Glaive
+w107	Glintstone Kris
+w3300	Glintstone Staff
+w1001	Godskin Peeler
+w601	Godskin Stitcher
+w407	Godslayer's Greatsword
+w3401	Godslayer's Seal
+w207	Golden Epitaph
+w1808	Golden Halberd
+w317	Golden Order Greatsword
+w3406	Golden Order Seal
+w4201	Golem Greatbow
+w2312	Golem's Halberd
+w410	Grafted Blade Greatsword
+w2106	Grafted Dragon
+w1901	Grave Scythe
+w3403	Gravel Stone Seal
+w2302	Great Club
+w109	Great Knife
+w1206	Great Mace
+w1502	Great Omenkiller Cleaver
+w1218	Great Stars
+w602	Great Épée
+w1500	Greataxe
+w4204	Greatbow
+w1201	Greathorn Hammer
+w400	Greatsword
+w715	Grossmesser
+w1811	Guardian's Swordspear
+w1800	Halberd
+w1902	Halo Scythe
+w1108	Hammer
+w1402	Hand Axe
+w4400	Hand Ballista
+w902	Hand of Malenia
+w4003	Harp Bow
+w4303	Heavy Crossbow
+w313	Helphen's Steeple
+w1410	Highland Axe
+w2200	Hookclaws
+w4102	Horn Bow
+w2005	Hoslow's Petal Whip
+w1408	Icerind Hatchet
+w1613	Inquisitor's Girandole
+w209	Inseparable Sword
+w2107	Iron Ball
+w1404	Iron Cleaver
+w302	Iron Greatsword
+w1615	Iron Spear
+w113	Ivory Sickle
+w4401	Jar Cannon
+w1403	Jawbone Axe
+w2110	Katar
+w304	Knight's Greatsword
+w1706	Lance
+w1200	Large Club
+w225	Lazuli Glintstone Sword
+w4302	Light Crossbow
+w4200	Lion Greatbow
+w4100	Longbow
+w1505	Longhaft Axe
+w200	Longsword
+w303	Lordsworn's Greatsword
+w204	Lordsworn's Straight Sword
+w1810	Loretta's War Sickle
+w1802	Lucerne
+w3324	Lusat's Glintstone Staff
+w1100	Mace
+w705	Magma Blade
+w2003	Magma Whip Candlestick
+w804	Magma Wyrm's Scalesword
+w402	Maliketh's Black Blade
+w712	Mantis Blade
+w315	Marais Executioner's Sword
+w1115	Marika's Hammer
+w903	Meteoric Ore Blade
+w3325	Meteorite Staff
+w220	Miquellan Knight's Sword
+w4001	Misbegotten Shortbow
+w103	Miséricorde
+w1701	Mohgwyn's Sacred Spear
+w807	Monk's Flameblade
+w1109	Monk's Flamemace
+w906	Moonveil
+w810	Morgott's Cursed Sword
+w1105	Morning Star
+w901	Nagakiba
+w1300	Nightrider Flail
+w1805	Nightrider Glaive
+w506	Noble's Estoc
+w223	Noble's Slender Sword
+w1112	Nox Flowing Hammer
+w208	Nox Flowing Sword
+w806	Omen Cleaver
+w801	Onyx Lord's Greatsword
+w306	Ordovis's Greatsword
+w206	Ornamental Straight Sword
+w102	Parrying Dagger
+w1605	Partisan
+w1801	Pest's Glaive
+w1214	Pickaxe
+w1607	Pike
+w2300	Prelate's Inferno Crozier
+w3318	Prince of Death's Staff
+w4106	Pulley Bow
+w4305	Pulley Crossbow
+w502	Rapier
+w2203	Raptor Talons
+w4002	Red Branch Shortbow
+w104	Reduvia
+w222	Regalia of Eochaid
+w1113	Ringed Finger
+w1405	Ripple Blade
+w1806	Ripple Crescent Halberd
+w904	Rivers of Blood
+w503	Rogier's Rapier
+w1412	Rosus' Axe
+w1221	Rotten Battle Hammer
+w1616	Rotten Crystal Spear
+w3327	Rotten Crystal Staff
+w226	Rotten Crystal Sword
+w2315	Rotten Greataxe
+w2314	Rotten Staff
+w406	Royal Greatsword
+w408	Ruins Greatsword
+w1506	Rusted Anchor
+w310	Sacred Relic Sword
+w1411	Sacrificial Axe
+w708	Scavenger's Curved Sword
+w1111	Scepter of the All-Knowing
+w714	Scimitar
+w108	Scorpion's Stinger
+w1900	Scythe
+w4104	Serpent Bow
+w711	Serpent-God's Curved Sword
+w1703	Serpent-Hunter
+w908	Serpentbone Blade
+w703	Shamshir
+w1600	Short Spear
+w201	Short Sword
+w4000	Shortbow
+w702	Shotel
+w1702	Siluria's Tree
+w4300	Soldier's Crossbow
+w1601	Spear
+w2101	Spiked Caestus
+w1107	Spiked Club
+w1614	Spiked Spear
+w3328	Staff of Loss
+w2307	Staff of the Avatar
+w3326	Staff of the Guilty
+w2108	Star Fist
+w405	Starscourge Greatsword
+w1114	Stone Club
+w1414	Stormhawk Axe
+w316	Sword of Milos
+w214	Sword of Night and Flame
+w219	Sword of St. Trina
+w2002	Thorned Whip
+w1608	Torchpole
+w1707	Treespear
+w411	Troll Knight's Sword
+w403	Troll's Golden Sword
+w2313	Troll's Hammer
+w1000	Twinblade
+w1003	Twinned Knight Swords
+w900	Uchigatana
+w2007	Urumi
+w1106	Varré's Bouquet
+w2201	Venomous Fang
+w2112	Veteran's Prosthesis
+w1807	Vulgar Militia Saw
+w1813	Vulgar Militia Shotel
+w1705	Vyke's War Spear
+w110	Wakizashi
+w224	Warhawk's Talon
+w1501	Warped Axe
+w1104	Warpick
+w401	Watchdog's Greatsword
+w2301	Watchdog's Staff
+w205	Weathered Straight Sword
+w2000	Whip
+w707	Wing of Astel
+w1511	Winged Greathorn
+w1906	Winged Scythe
+w805	Zamor Curved Sword
+w404	Zweihander
+@Shields and torches
+w3104	Albinauric Shield
+w3222	Ant's Skull Plate
+w3103	Banished Knight's Shield
+w3128	Beast Crest Heater Shield
+w2406	Beast-Repellent Torch
+w3006	Beastman's Jar-Shield
+w3134	Black Leather Shield
+w3130	Blue Crest Heater Shield
+w3110	Blue-Gold Kite Shield
+w3010	Blue-White Wooden Shield
+w3113	Brass Shield
+w3205	Briar Greatshield
+w3000	Buckler
+w3125	Candletree Wooden Shield
+w3119	Carian Knight's Shield
+w3020	Coil Shield
+w3220	Crossed-Tree Towershield
+w3203	Crucible Hornshield
+w3225	Cuckoo Greatshield
+w3202	Distinguished Greatshield
+w3200	Dragon Towershield
+w3204	Dragonclaw Shield
+w3224	Eclipse Crest Greatshield
+w3131	Eclipse Crest Heater Shield
+w3208	Erdtree Greatshield
+w3213	Fingerprint Stone Shield
+w3126	Flame Crest Wooden Shield
+w2405	Ghostflame Torch
+w3227	Gilded Greatshield
+w3013	Gilded Iron Shield
+w3209	Golden Beast Crest Shield
+w3226	Golden Greatshield
+w3114	Great Turtle Shell
+w3228	Haligtree Crest Greatshield
+w3127	Hawk Crest Wooden Shield
+w3133	Heater Shield
+w3124	Horse Crest Wooden Shield
+w3014	Ice Crest Shield
+w3214	Icon Shield
+w3132	Inverted Hawk Heater Shield
+w3221	Inverted Hawk Towershield
+w3012	Iron Roundshield
+w3212	Jellyfish Shield
+w3100	Kite Shield
+w3123	Large Leather Shield
+w3230	Lordsworn's Shield
+w3002	Man-Serpent's Shield
+w3219	Manor Towershield
+w3101	Marred Leather Shield
+w3102	Marred Wooden Shield
+w3215	One-Eyed Shield
+w3001	Perfumer's Shield
+w3004	Pillory Shield
+w3129	Red Crest Heater Shield
+w3007	Red Thorn Roundshield
+w3223	Redmane Greatshield
+w3003	Rickety Shield
+w3011	Rift Shield
+w3009	Riveted Wooden Shield
+w3107	Round Shield
+w3108	Scorpion Kite Shield
+w3008	Scripture Wooden Shield
+w2407	Sentry's Torch
+w3117	Shield of the Guilty
+w3106	Silver Mirrorshield
+w3015	Smoldering Shield
+w3217	Spiked Palisade Shield
+w3019	Spiralhorn Shield
+w2404	St. Trina's Torch
+w2402	Steel-Wire Torch
+w3105	Sun Realm Shield
+w2400	Torch
+w3109	Twinbird Kite Shield
+w3216	Visage Shield
+w3229	Wooden Greatshield
+@Armor
+a120200	Alberich's Bracers
+a120000,121000	Alberich's Pointed Hat
+a120100,121100	Alberich's Robe
+a120300	Alberich's Trousers
+a1060000	Albinauric Mask
+a590100,591100	All-Knowing Armor
+a590200	All-Knowing Gauntlets
+a590300	All-Knowing Greaves
+a590000	All-Knowing Helm
+a370300	Aristocrat Boots
+a380100	Aristocrat Coat
+a370100,371100	Aristocrat Garb
+a380000	Aristocrat Hat
+a370000	Aristocrat Headband
+a1900000	Ash-of-War Scarab
+a630200	Astrologer Gloves
+a630000	Astrologer Hood
+a630100,631100	Astrologer Robe
+a630300	Astrologer Trousers
+a581000	Azur's Glintstone Crown
+a581100	Azur's Glintstone Robe
+a581200	Azur's Manchettes
+a930300	Bandit Boots
+a931100	Bandit Garb
+a930200	Bandit Manchettes
+a1401000	Bandit Mask
+a200100,201100	Banished Knight Armor
+a200200	Banished Knight Gauntlets
+a200300	Banished Knight Greaves
+a200000,201000	Banished Knight Helm
+a1000300	Battlemage Legwraps
+a1000200	Battlemage Manchettes
+a1000100	Battlemage Robe
+a720100,721100	Beast Champion Armor
+a720200	Beast Champion Gauntlets
+a720300	Beast Champion Greaves
+a720000	Beast Champion Helm
+a2020000	Black Dumpling
+a1400000	Black Hood
+a180100,181100	Black Knife Armor
+a180200	Black Knife Gauntlets
+a180300	Black Knife Greaves
+a180000	Black Knife Hood
+a170000	Black Wolf Mask
+a351100	Blackflame Monk Armor
+a351200	Blackflame Monk Gauntlets
+a351300	Blackflame Monk Greaves
+a351000	Blackflame Monk Hood
+a891000	Blackguard's Iron Mask
+a170100,171100	Blaidd's Armor
+a170200	Blaidd's Gauntlets
+a170300	Blaidd's Greaves
+a790100,791100	Bloodhound Knight Armor
+a790200	Bloodhound Knight Gauntlets
+a790300	Bloodhound Knight Greaves
+a790000	Bloodhound Knight Helm
+a963200	Bloodsoaked Manchettes
+a964000	Bloodsoaked Mask
+a1870100	Bloodsoaked Tabard
+a670000	Blue Cloth Cowl
+a670100	Blue Cloth Vest
+a802100	Blue Festive Garb
+a802000	Blue Festive Hood
+a240200	Blue Silver Bracelets
+a240100,241100	Blue Silver Mail Armor
+a240000	Blue Silver Mail Hood
+a240300	Blue Silver Mail Skirt
+a210100,211100	Briar Armor
+a210200	Briar Gauntlets
+a210300	Briar Greaves
+a210000	Briar Helm
+a140100	Bull-Goat Armor
+a140200	Bull-Goat Gauntlets
+a140300	Bull-Goat Greaves
+a140000	Bull-Goat Helm
+a980100,981100	Carian Knight Armor
+a980200	Carian Knight Gauntlets
+a980300	Carian Knight Greaves
+a980000	Carian Knight Helm
+a1920000	Cerulean Tear Scarab
+a1100100	Chain Armor
+a1100000	Chain Coif
+a1100300	Chain Leggings
+a1830100	Chain-Draped Tabard
+a730200	Champion Bracers
+a730300	Champion Gaiters
+a730000	Champion Headband
+a730100	Champion Pauldron
+a340100,341100	Cleanrot Armor
+a340200	Cleanrot Gauntlets
+a340300	Cleanrot Greaves
+a340000,341000	Cleanrot Helm
+a160100	Cloth Garb
+a160300	Cloth Trousers
+a810100,811100	Commoner's Garb
+a810000,811000	Commoner's Headband
+a810300	Commoner's Shoes
+a812000,812100	Commoner's Simple Garb
+a880100,881100	Confessor Armor
+a880300	Confessor Boots
+a880200	Confessor Gloves
+a880000,881000	Confessor Hood
+a960000	Consort's Mask
+a960100	Consort's Robe
+a960300	Consort's Trousers
+a620100	Corhyn's Robe
+a740000	Crimson Hood
+a1910000	Crimson Tear Scarab
+a570100,572100	Crucible Axe Armor
+a570000	Crucible Axe Helm
+a570200	Crucible Gauntlets
+a570300	Crucible Greaves
+a571100,573100	Crucible Tree Armor
+a571000	Crucible Tree Helm
+a1780100,1781100	Cuckoo Knight Armor
+a1780200	Cuckoo Knight Gauntlets
+a1780300	Cuckoo Knight Greaves
+a1780000	Cuckoo Knight Helm
+a1710100	Cuckoo Surcoat
+a1930100	Deathbed Dress
+a540200	Depraved Perfumer Gloves
+a540000	Depraved Perfumer Headscarf
+a540100,541100	Depraved Perfumer Robe
+a540300	Depraved Perfumer Trousers
+a651000	Diallos's Mask
+a1060100	Dirty Chainmail
+a60100,61100	Drake Knight Armor
+a60200	Drake Knight Gauntlets
+a60300	Drake Knight Greaves
+a60000,61000	Drake Knight Helm
+a310300	Duelist Greaves
+a310000	Duelist Helm
+a940100	Eccentric's Armor
+a940300	Eccentric's Breeches
+a940000,941000	Eccentric's Hood
+a940200	Eccentric's Manchettes
+a460100,461100	Elden Lord Armor
+a460200	Elden Lord Bracers
+a460000	Elden Lord Crown
+a460300	Elden Lord Greaves
+a820000	Envoy Crown
+a1720100	Erdtree Surcoat
+a990300	Errant Sorcerer Boots
+a990200	Errant Sorcerer Manchettes
+a990100,991100	Errant Sorcerer Robe
+a190100	Exile Armor
+a190200	Exile Gauntlets
+a190300	Exile Greaves
+a190000	Exile Hood
+a1101100	Eye Surcoat
+a1050100	Fell Omen Cloak
+a800100,801100	Festive Garb
+a800000,801000	Festive Hood
+a1940000	Fia's Hood
+a1940100,1941100	Fia's Robe
+a902000	Finger Maiden Fillet
+a902100,903100	Finger Maiden Robe
+a902300	Finger Maiden Shoes
+a950100,951100	Fingerprint Armor
+a950200	Fingerprint Gauntlets
+a950300	Fingerprint Greaves
+a950000	Fingerprint Helm
+a350100	Fire Monk Armor
+a350200	Fire Monk Gauntlets
+a350300	Fire Monk Greaves
+a350000	Fire Monk Hood
+a360100,361100	Fire Prelate Armor
+a360200	Fire Prelate Gauntlets
+a360300	Fire Prelate Greaves
+a360000	Fire Prelate Helm
+a1830000	Foot Soldier Cap
+a1830200	Foot Soldier Gauntlets
+a1830300	Foot Soldier Greaves
+a1860000	Foot Soldier Helm
+a1840000	Foot Soldier Helmet
+a1840100	Foot Soldier Tabard
+a300300	Fur Leggings
+a300100	Fur Raiment
+a1100200	Gauntlets
+a1760100,1761100	Gelmir Knight Armor
+a1760200	Gelmir Knight Gauntlets
+a1760300	Gelmir Knight Greaves
+a1760000	Gelmir Knight Helm
+a1850000	Gilded Foot Soldier Cap
+a1902000	Glintstone Scarab
+a1770100,1771100	Godrick Knight Armor
+a1770200	Godrick Knight Gauntlets
+a1770300	Godrick Knight Greaves
+a1770000	Godrick Knight Helm
+a1700200	Godrick Soldier Gauntlets
+a1700300	Godrick Soldier Greaves
+a1700000	Godrick Soldier Helm
+a520200	Godskin Apostle Bracelets
+a520000	Godskin Apostle Hood
+a520100	Godskin Apostle Robe
+a520300	Godskin Apostle Trousers
+a530200	Godskin Noble Bracelets
+a530000	Godskin Noble Hood
+a530100	Godskin Noble Robe
+a530300	Godskin Noble Trousers
+a1040200	Gold Bracelets
+a1040300	Gold Waistwrap
+a1040100	Goldmask's Rags
+a310100,311100	Gravekeeper Cloak
+a300000	Great Horned Headband
+a1101000	Greathelm
+a1600000	Greathood
+a330200	Guardian Bracers
+a331100	Guardian Garb
+a330100	Guardian Garb (Full Bloom)
+a330300	Guardian Greaves
+a330000	Guardian Mask
+a160000	Guilty Hood
+a1000000	Haima Glintstone Crown
+a1750100	Haligtree Crest Surcoat
+a1750200	Haligtree Gauntlets
+a1750300	Haligtree Greaves
+a1750000	Haligtree Helm
+a1820100,1821100	Haligtree Knight Armor
+a1820200	Haligtree Knight Gauntlets
+a1820300	Haligtree Knight Greaves
+a1820000	Haligtree Knight Helm
+a990000	Hierodas Glintstone Crown
+a1990100,1991100	High Page Clothes
+a1990000	High Page Hood
+a1980100	Highwayman Cloth Armor
+a1980200	Highwayman Gauntlets
+a1980000	Highwayman Hood
+a650100,652100	Hoslow's Armor
+a650200	Hoslow's Gauntlets
+a650300	Hoslow's Greaves
+a650000	Hoslow's Helm
+a1301000	Iji's Mirrorhelm
+a1080000	Imp Head (Cat)
+a1083000	Imp Head (Corpse)
+a1085000	Imp Head (Elder)
+a1081000	Imp Head (Fanged)
+a1082000	Imp Head (Long-Tongued)
+a1084000	Imp Head (Wolf)
+a1901000	Incantation Scarab
+a40200	Iron Gauntlets
+a40000	Iron Helmet
+a150000	Iron Kasa
+a1880100	Ivory-Draped Tabard
+a1120000	Jar
+a1030000	Juvenile Scholar Cap
+a1030100	Juvenile Scholar Robe
+a50100	Kaiden Armor
+a50200	Kaiden Gauntlets
+a50000	Kaiden Helm
+a50300	Kaiden Trousers
+a833000	Karolos Glintstone Crown
+a1500100	Knight Armor
+a1500200	Knight Gauntlets
+a1500300	Knight Greaves
+a1500000	Knight Helm
+a870100,871100	Land of Reeds Armor
+a870200	Land of Reeds Gauntlets
+a870300	Land of Reeds Greaves
+a870000	Land of Reeds Helm
+a832000	Lazuli Glintstone Crown
+a2030000	Lazuli Robe
+a1400100	Leather Armor
+a1400300	Leather Boots
+a1400200	Leather Gloves
+a40300	Leather Trousers
+a1850100	Leather-Draped Tabard
+a1790100,1791100	Leyndell Knight Armor
+a1790200	Leyndell Knight Gauntlets
+a1790300	Leyndell Knight Greaves
+a1790000	Leyndell Knight Helm
+a1720200	Leyndell Soldier Gauntlets
+a1720300	Leyndell Soldier Greaves
+a1720000	Leyndell Soldier Helm
+a640100,641100	Lionel's Armor
+a640200	Lionel's Gauntlets
+a640300	Lionel's Greaves
+a640000	Lionel's Helm
+a480100,481100	Lord of Blood's Robe
+a580000	Lusat's Glintstone Crown
+a580200	Lusat's Manchettes
+a580100	Lusat's Robe
+a770100,771100	Malenia's Armor
+a770200	Malenia's Gauntlet
+a770300	Malenia's Greaves
+a770000	Malenia's Winged Helm
+a260100	Malformed Dragon Armor
+a260200	Malformed Dragon Gauntlets
+a260300	Malformed Dragon Greaves
+a260000	Malformed Dragon Helm
+a760100,761100	Maliketh's Armor
+a760200	Maliketh's Gauntlets
+a760300	Maliketh's Greaves
+a760000	Maliketh's Helm
+a963000	Marais Mask
+a963100	Marais Robe
+a840100	Marionette Soldier Armor
+a850000	Marionette Soldier Birdhelm
+a840000	Marionette Soldier Helm
+a911000	Mask of Confidence
+a1740200	Mausoleum Gauntlets
+a1740300	Mausoleum Greaves
+a1810100,1811100	Mausoleum Knight Armor
+a1810200	Mausoleum Knight Gauntlets
+a1810300	Mausoleum Knight Greaves
+a1740100	Mausoleum Surcoat
+a1130200	Mushroom Arms
+a1130100	Mushroom Body
+a2010000	Mushroom Crown
+a1130000	Mushroom Head
+a1130300	Mushroom Legs
+a741000	Navy Hood
+a293100	Night Maiden Armor
+a293000	Night Maiden Twin Crown
+a230100,231100	Night's Cavalry Armor
+a230200	Night's Cavalry Gauntlets
+a230300	Night's Cavalry Greaves
+a230000,231000	Night's Cavalry Helm
+a740200	Noble's Gloves
+a740100	Noble's Traveling Garb
+a740300	Noble's Trousers
+a250000	Nomadic Merchant's Chapeau
+a250100,251100	Nomadic Merchant's Finery
+a250300	Nomadic Merchant's Trousers
+a290200	Nox Bracelets
+a290300	Nox Greaves
+a1300000	Nox Mirrorhelm
+a290100,291100	Nox Monk Armor
+a290000,291000	Nox Monk Hood
+a292100,294100	Nox Swordstress Armor
+a292000,294000	Nox Swordstress Crown
+a1110000	Octopus Head
+a964100	Official's Attire
+a872000	Okina Mask
+a390000	Old Aristocrat Cowl
+a390100	Old Aristocrat Gown
+a390300	Old Aristocrat Shoes
+a580300	Old Sorcerer's Legwraps
+a831000	Olivinus Glintstone Crown
+a970100	Omen Armor
+a970200	Omen Gauntlets
+a970300	Omen Greaves
+a970000	Omen Helm
+a1890300	Omenkiller Boots
+a1890200	Omenkiller Long Gloves
+a1890100	Omenkiller Robe
+a1890000	Omensmirk Mask
+a220100,221100	Page Garb
+a220000	Page Hood
+a220300	Page Trousers
+a90200	Perfumer Gloves
+a90000	Perfumer Hood
+a90100,91100	Perfumer Robe
+a90300	Perfumer Sarong
+a100100,101100	Perfumer's Traveling Garb
+a910000	Preceptor's Big Hat
+a910200	Preceptor's Gloves
+a910100,911100	Preceptor's Long Gown
+a910300	Preceptor's Trousers
+a890100	Prisoner Clothing
+a890000	Prisoner Iron Mask
+a890300	Prisoner Trousers
+a620000	Prophet Blindfold
+a622100,621100	Prophet Robe
+a620300	Prophet Trousers
+a440000	Pumpkin Helm
+a510200	Queen's Bracelets
+a510000	Queen's Crescent Crown
+a510300	Queen's Leggings
+a510100	Queen's Robe
+a1730200	Radahn Soldier Gauntlets
+a1730300	Radahn Soldier Greaves
+a1730000	Radahn Soldier Helm
+a470200	Radahn's Gauntlets
+a470300	Radahn's Greaves
+a470100,471100	Radahn's Lion Armor
+a470000	Radahn's Redmane Helm
+a1040000	Radiant Gold Mask
+a610100,611100	Ragged Armor
+a610200	Ragged Gloves
+a610000,611000	Ragged Hat
+a610300	Ragged Loincloth
+a860100,861100	Raging Wolf Armor
+a860200	Raging Wolf Gauntlets
+a860300	Raging Wolf Greaves
+a860000	Raging Wolf Helm
+a930100	Raptor's Black Feathers
+a1710200	Raya Lucarian Gauntlets
+a1710300	Raya Lucarian Greaves
+a1710000	Raya Lucarian Helm
+a830100	Raya Lucarian Robe
+a1800100,1801100	Redmane Knight Armor
+a1800200	Redmane Knight Gauntlets
+a1800300	Redmane Knight Greaves
+a1800000	Redmane Knight Helm
+a1730100	Redmane Surcoat
+a150100,151100	Ronin's Armor
+a150200	Ronin's Gauntlets
+a150300	Ronin's Greaves
+a2000300	Rotten Duelist Greaves
+a2000000	Rotten Duelist Helm
+a2000100,2001100	Rotten Gravekeeper Cloak
+a280100,281100	Royal Knight Armor
+a280200	Royal Knight Gauntlets
+a280300	Royal Knight Greaves
+a280000	Royal Knight Helm
+a690100	Royal Remains Armor
+a690200	Royal Remains Gauntlets
+a690300	Royal Remains Greaves
+a690000	Royal Remains Helm
+a961000	Ruler's Mask
+a961100	Ruler's Robe
+a1880000	Sacred Crown Helm
+a430000	Sage Hood
+a430100	Sage Robe
+a430300	Sage Trousers
+a320000	Sanguine Noble Hood
+a320100	Sanguine Noble Robe
+a320300	Sanguine Noble Waistcloth
+a40100	Scale Armor
+a80100,81100	Scaled Armor
+a80200	Scaled Gauntlets
+a80300	Scaled Greaves
+a80000	Scaled Helm
+a1860100	Scarlet Tabard
+a301100	Shaman Furs
+a301300	Shaman Leggings
+a301000	Shining Horned Headband
+a1090000	Silver Tear Mask
+a930000	Skeletal Mask
+a1010000	Snow Witch Hat
+a1010100,1011100	Snow Witch Robe
+a1010300	Snow Witch Skirt
+a830300	Sorcerer Leggings
+a830200	Sorcerer Manchettes
+a130200	Spellblade's Gloves
+a130000	Spellblade's Pointed Hat
+a130100,131100	Spellblade's Traveling Attire
+a130300	Spellblade's Trousers
+a1020300	Traveler's Boots
+a1020100	Traveler's Clothes
+a100200	Traveler's Gloves
+a100000	Traveler's Hat
+a1020200	Traveler's Manchettes
+a100300	Traveler's Slops
+a900300	Traveling Maiden Boots
+a900200	Traveling Maiden Gloves
+a900000	Traveling Maiden Hood
+a900100,901100	Traveling Maiden Robe
+a270100,271100	Tree Sentinel Armor
+a270200	Tree Sentinel Gauntlets
+a270300	Tree Sentinel Greaves
+a270000	Tree Sentinel Helm
+a1102100	Tree Surcoat
+a1700100	Tree-and-Beast Surcoat
+a600100,601100	Twinned Armor
+a600200	Twinned Gauntlets
+a600300	Twinned Greaves
+a600000	Twinned Helm
+a830000	Twinsage Glintstone Crown
+a962100	Upper-Class Robe
+a660100,661100	Vagabond Knight Armor
+a660200	Vagabond Knight Gauntlets
+a660300	Vagabond Knight Greaves
+a660000	Vagabond Knight Helm
+a780100,781100	Veteran's Armor
+a780200	Veteran's Gauntlets
+a780300	Veteran's Greaves
+a780000	Veteran's Helm
+a420100	Vulgar Militia Armor
+a420200	Vulgar Militia Gauntlets
+a420300	Vulgar Militia Greaves
+a420000	Vulgar Militia Helm
+a680200	War Surgeon Gloves
+a680100,681100	War Surgeon Gown
+a680300	War Surgeon Trousers
+a670200	Warrior Gauntlets
+a670300	Warrior Greaves
+a680000	White Mask
+a872100	White Reed Armor
+a872200	White Reed Gauntlets
+a872300	White Reed Greaves
+a834000	Witch's Glintstone Crown
+a1070100	Zamor Armor
+a1070200	Zamor Bracelets
+a1070300	Zamor Legwraps
+a1070000	Zamor Mask
+@Talismans
+t6110	Ancestral Spirit's Horn
+t2100	Arrow's Reach Talisman
+t2150	Arrow's Sting Talisman
+t1030	Arsenal Charm
+t1031	Arsenal Charm +1
+t5060	Assassin's Cerulean Dagger
+t5050	Assassin's Crimson Dagger
+t2130	Axe Talisman
+t5020	Blessed Dew Talisman
+t2110	Blue Dancer Charm
+t4080	Blue-Feathered Branchsword
+t4030	Boltdrake Talisman
+t4031	Boltdrake Talisman +1
+t4032	Boltdrake Talisman +2
+t1210	Bull-Goat's Talisman
+t6020	Carian Filigreed Crest
+t1010	Cerulean Amber Medallion
+t1011	Cerulean Amber Medallion +1
+t1012	Cerulean Amber Medallion +2
+t5010	Cerulean Seed Talisman
+t1180	Clarifying Horn Charm
+t1181	Clarifying Horn Charm +1
+t2180	Claw Talisman
+t2210	Companion Jar
+t6010	Concealing Veil
+t6000	Crepus's Vial
+t1000	Crimson Amber Medallion
+t1001	Crimson Amber Medallion +1
+t1002	Crimson Amber Medallion +2
+t5000	Crimson Seed Talisman
+t4070	Crucible Feather Talisman
+t4110	Crucible Knot Talisman
+t4060	Crucible Scale Talisman
+t2200	Curved Sword Talisman
+t6060	Daedicar's Woe
+t2090	Dagger Talisman
+t4003	Dragoncrest Greatshield Talisman
+t4000	Dragoncrest Shield Talisman
+t4001	Dragoncrest Shield Talisman +1
+t4002	Dragoncrest Shield Talisman +2
+t1040	Erdtree's Favor
+t1041	Erdtree's Favor +1
+t1042	Erdtree's Favor +2
+t3040	Faithful's Canvas Talisman
+t2020	Fire Scorpion Charm
+t4020	Flamedrake Talisman
+t4021	Flamedrake Talisman +1
+t4022	Flamedrake Talisman +2
+t3050	Flock's Canvas Talisman
+t6080	Furled Finger's Trick-Mirror
+t3090	Godfrey Icon
+t5040	Godskin Swaddling Cloth
+t1110	Gold Scarab
+t3001	Graven-Mass Talisman
+t3000	Graven-School Talisman
+t1032	Great-Jar's Arsenal
+t4100	Greatshield Talisman
+t1150	Green Turtle Talisman
+t4040	Haligdrake Talisman
+t4041	Haligdrake Talisman +1
+t4042	Haligdrake Talisman +2
+t2070	Hammer Talisman
+t6090	Host's Trick-Mirror
+t1170	Immunizing Horn Charm
+t1171	Immunizing Horn Charm +1
+t2170	Kindred of Rot's Exultation
+t2140	Lance Talisman
+t2010	Lightning Scorpion Charm
+t6040	Longtail Cat Talisman
+t2160	Lord of Blood's Exultation
+t2000	Magic Scorpion Charm
+t1220	Marika's Scarseal
+t1221	Marika's Soreseal
+t1250	Millicent's Prosthesis
+t1140	Moon of Nokstella
+t1200	Mottled Necklace
+t1201	Mottled Necklace +1
+t3060	Old Lord's Talisman
+t4050	Pearldrake Talisman
+t4051	Pearldrake Talisman +1
+t4052	Pearldrake Talisman +2
+t2220	Perfumer's Talisman
+t3080	Primal Glintstone Blade
+t1191	Prince of Death's Cyst
+t1190	Prince of Death's Pustule
+t1070	Prosthesis-Wearer Heirloom
+t3070	Radagon Icon
+t1050	Radagon's Scarseal
+t1051	Radagon's Soreseal
+t2040	Red-Feathered Branchsword
+t4090	Ritual Shield Talisman
+t2050	Ritual Sword Talisman
+t2190	Roar Medallion
+t2081	Rotten Winged Sword Insignia
+t2030	Sacred Scorpion Charm
+t6070	Sacrificial Twig
+t6050	Shabriri's Woe
+t1231	Shard of Alexander
+t1100	Silver Scarab
+t2060	Spear Talisman
+t4010	Spelldrake Talisman
+t4011	Spelldrake Talisman +1
+t4012	Spelldrake Talisman +2
+t1160	Stalwart Horn Charm
+t1161	Stalwart Horn Charm +1
+t1080	Stargazer Heirloom
+t1060	Starscourge Heirloom
+t5030	Taker's Cameo
+t2120	Twinblade Talisman
+t1090	Two Fingers Heirloom
+t1020	Viridian Amber Medallion
+t1021	Viridian Amber Medallion +1
+t1022	Viridian Amber Medallion +2
+t1230	Warrior Jar Shard
+t2080	Winged Sword Insignia
+@Ashes of War
+x60200	Assassin's Gambit
+x65000	Barbaric Roar
+x40100	Barrage
+x30100	Barricade Shield
+x65200	Beast's Roar
+x22100	Black Flame Tornado
+x22400	Blood Blade
+x10800	Blood Tax
+x80100	Bloodhound's Step
+x20400	Bloody Slash
+x65400	Braggart's Roar
+x21800	Carian Grandeur
+x21900	Carian Greatsword
+x30500	Carian Retaliation
+x10500	Charge Forth
+x22700	Chilling Mist
+x60700	Cragblade
+x60000	Determination
+x11200	Double Slash
+x21200	Earthshaker
+x40400	Enchanted Shot
+x70000	Endure
+x20700	Eruption
+x50500	Flame of the Redmanes
+x21400	Flaming Strike
+x11600	Giant Hunt
+x20000	Glintblade Phalanx
+x20300	Glintstone Pebble
+x21300	Golden Land
+x30700	Golden Parry
+x50700	Golden Slam
+x60300	Golden Vow
+x20900	Gravitas
+x50600	Ground Slam
+x50900	Hoarah Loux's Earthshaker
+x50100	Hoarfrost Stomp
+x70200	Holy Ground
+x20200	Ice Spear
+x10100	Impaling Thrust
+x50300	Kick
+x20500	Lifesteal Fist
+x50400	Lightning Ram
+x21700	Lightning Slash
+x10000	Lion's Claw
+x11800	Loretta's Slash
+x40200	Mighty Shot
+x30900	No Skill
+x30200	Parry
+x22500	Phantom Slash
+x10200	Piercing Fang
+x11900	Poison Moth Flight
+x22800	Poisonous Mist
+x20800	Prayerful Strike
+x11300	Prelate's Charge
+x80000	Quickstep
+x40600	Rain of Arrows
+x80200	Raptor of the Mists
+x10900	Repeating Thrust
+x60100	Royal Knight's Resolve
+x20100	Sacred Blade
+x60400	Sacred Order
+x22200	Sacred Ring of Light
+x60600	Seppuku
+x60500	Shared Order
+x30000	Shield Bash
+x30800	Shield Crash
+x40500	Sky Shot
+x22600	Spectral Lance
+x10300	Spinning Slash
+x11100	Spinning Strikes
+x12000	Spinning Weapon
+x11500	Square Off
+x10700	Stamp (Sweep)
+x10600	Stamp (Upward Cut)
+x12200	Storm Assault
+x21000	Storm Blade
+x50200	Storm Stomp
+x30600	Storm Wall
+x12300	Stormcaller
+x12400	Sword Dance
+x31000	Thops's Barrier
+x40000	Through and Through
+x21600	Thunderbolt
+x65300	Troll's Roar
+x11400	Unsheathe
+x22000	Vacuum Slice
+x70100	Vow of the Indomitable
+x65100	War Cry
+x50800	Waves of Darkness
+x85000	White Shadow's Lure
+x11000	Wild Strikes
+@Sorceries
+g4431	Adula's Moonblade
+g4600	Ambush Shard
+g5001	Ancient Death Rancor
+g4910	Briars of Punishment
+g4900	Briars of Sin
+g4080	Cannon of Haima
+g4430	Carian Greatsword
+g4301	Carian Phalanx
+g4450	Carian Piercer
+g4640	Carian Retaliation
+g4440	Carian Slicer
+g4721	Collapsing Stars
+g4021	Comet
+g4200	Comet Azur
+g4060	Crystal Barrage
+g4090	Crystal Burst
+g4510	Crystal Release
+g4520	Crystal Torrent
+g4650	Eternal Darkness
+g5010	Explosive Ghostflame
+g5020	Fia's Mist
+g4210	Founding Rain of Stars
+g4420	Freezing Mist
+g4490	Frozen Armament
+g4120	Gavel of Haima
+g4810	Gelmir's Fury
+g4300	Glintblade Phalanx
+g4070	Glintstone Arc
+g4020	Glintstone Cometshard
+g4400	Glintstone Icecrag
+g4000	Glintstone Pebble
+g4040	Glintstone Stars
+g4720	Gravity Well
+g4001	Great Glintstone Shard
+g5110	Great Oracular Bubble
+g4302	Greatblade Phalanx
+g4380	Loretta's Greatbow
+g4381	Loretta's Mastery
+g4480	Lucidity
+g4370	Magic Downpour
+g4390	Magic Glintblade
+g4800	Magma Shot
+g4700	Meteorite
+g4701	Meteorite of Astel
+g4620	Night Comet
+g6500	Night Maiden's Mist
+g4610	Night Shard
+g5100	Oracle Bubbles
+g5000	Rancorcall
+g4361	Ranni's Dark Moon
+g4360	Rennala's Full Moon
+g4110	Rock Blaster
+g4710	Rock Sling
+g4820	Roiling Magma
+g4830	Rykard's Rancor
+g4460	Scholar's Armament
+g4470	Scholar's Shield
+g4030	Shard Spiral
+g4100	Shatter Earth
+g4500	Shattering Crystal
+g4050	Star Shower
+g4140	Starlight
+g4220	Stars of Ruin
+g4010	Swift Glintstone Shard
+g4130	Terra Magica
+g4630	Thops's Barrier
+g5030	Tibia's Summons
+g4660	Unseen Blade
+g4670	Unseen Form
+g4410	Zamor Ice Storm
+@Incantations
+g7001	Agheel's Flame
+g6940	Ancient Dragons' Lightning Spear
+g6910	Ancient Dragons' Lightning Strike
+g7520	Aspects of the Crucible: Breath
+g7510	Aspects of the Crucible: Horns
+g7500	Aspects of the Crucible: Tail
+g6510	Assassin's Approach
+g6330	Barrier of Gold
+g6820	Beast Claw
+g6850	Bestial Constitution
+g6800	Bestial Sling
+g6840	Bestial Vitality
+g7530	Black Blade
+g6210	Black Flame
+g6250	Black Flame Blade
+g6240	Black Flame Ritual
+g6260	Black Flame's Protection
+g6431	Blessing of the Erdtree
+g6430	Blessing's Boon
+g6310	Bloodboon
+g6320	Bloodflame Blade
+g6300	Bloodflame Talons
+g7021	Borealis's Mist
+g6120	Burn, O Flame!
+g6000	Catch Flame
+g6440	Cure Poison
+g6530	Darkness
+g5040	Death Lightning
+g6700	Discus of Light
+g6480	Divine Fortification
+g6971	Dragonbolt Blessing
+g7060	Dragonclaw
+g7000	Dragonfire
+g7020	Dragonice
+g7080	Dragonmaw
+g7031	Ekzykes's Decay
+g6720	Elden Stars
+g6960	Electrify Armament
+g6424	Erdtree Heal
+g7900	Fire's Deadly Sin
+g6450	Flame Fortification
+g6110	Flame of the Fell God
+g6010	Flame Sling
+g6040	Flame, Cleanse Me
+g6020	Flame, Fall Upon Them
+g6050	Flame, Grant Me Strength
+g6060	Flame, Protect Me
+g6941	Fortissax's Lightning Spear
+g7320	Frenzied Burst
+g6921	Frozen Lightning Spear
+g6100	Giantsflame Take Thee
+g7040	Glintstone Breath
+g7903	Golden Lightning Fortification
+g6600	Golden Vow
+g6422	Great Heal
+g7090	Greyoll's Roar
+g6830	Gurranq's Beast Claw
+g6421	Heal
+g6930	Honed Bolt
+g7330	Howl of Shabriri
+g6740	Immutable Shield
+g7300	Inescapable Frenzy
+g6950	Lansseax's Glaive
+g6760	Law of Causality
+g6730	Law of Regression
+g6470	Lightning Fortification
+g6900	Lightning Spear
+g6920	Lightning Strike
+g6750	Litany of Proper Death
+g6441	Lord's Aid
+g6490	Lord's Divine Fortification
+g6423	Lord's Heal
+g6460	Magic Fortification
+g7010	Magma Breath
+g6270	Noble Presence
+g6001	O, Flame!
+g6780	Order Healing
+g6770	Order's Blade
+g7200	Pest Threads
+g7050	Placidusax's Ruin
+g7230	Poison Armament
+g7220	Poison Mist
+g6340	Protection of the Erdtree
+g6710	Radagon's Rings of Light
+g6400	Rejection
+g7030	Rotten Breath
+g7240	Scarlet Aeonia
+g6230	Scouring Black Flame
+g6520	Shadow Bait
+g7041	Smarag's Glintstone Breath
+g6810	Stone of Gurranq
+g6220	Surge, O Flame!
+g7210	Swarm of Flies
+g7310	The Flame of Frenzy
+g7011	Theodorix's Magma
+g6701	Triple Rings of Light
+g7311	Unendurable Frenzy
+g6420	Urgent Heal
+g6970	Vyke's Dragonbolt
+g6030	Whirl, O Flame!
+g6410	Wrath of Gold
+@Spirit Ashes
+s211000	Albinauric Ashes
+s209000	Ancestral Follower Ashes
+s256000	Ancient Dragon Knight Kristoff
+s249000	Archer Ashes
+s226000	Avionette Soldier Ashes
+s230000	Azula Beastman Ashes
+s202000	Banished Knight Engvall
+s201000	Banished Knight Oleg
+s221000	Battlemage Hugues
+s200000	Black Knife Tiche
+s228000	Blackflame Monk Amon
+s239000	Bloodhound Knight Floh
+s222000	Clayman Ashes
+s223000	Cleanrot Knight Finlay
+s208000	Crystalian Ashes
+s234000	Demi-Human Ashes
+s216000	Depraved Perfumer Carmaan
+s262000	Dolores the Sleeping Arrow Puppet
+s260000	Dung Eater Puppet
+s203000	Fanged Imp Ashes
+s261000	Finger Maiden Therolina Puppet
+s227000	Fire Monk Ashes
+s233000	Giant Rat Ashes
+s218000	Glintstone Sorcerer Ashes
+s250000	Godrick Soldier Ashes
+s248000	Greatshield Soldier Ashes
+s255000	Haligtree Soldier Ashes
+s263000	Jarwight Puppet
+s231000	Kaiden Sellsword Ashes
+s224000	Kindred of Rot Ashes
+s244000	Land Squirt Ashes
+s204000	Latenna the Albinauric
+s252000	Leyndell Soldier Ashes
+s258000	Lhutel the Headless
+s232000	Lone Wolf Ashes
+s243000	Mad Pumpkin Head Ashes
+s229000	Man-Serpent Ashes
+s225000	Marionette Soldier Ashes
+s254000	Mausoleum Soldier Ashes
+s207000	Mimic Tear Ashes
+s245000	Miranda Sprout Ashes
+s259000	Nepheli Loux Puppet
+s206000	Nightmaiden & Swordstress Puppets
+s241000	Noble Sorcerer Ashes
+s205000	Nomad Ashes
+s247000	Omenkiller Rollo
+s214000	Oracle Envoy Ashes
+s220000	Page Ashes
+s217000	Perfumer Tricia
+s215000	Putrid Corpse Ashes
+s253000	Radahn Soldier Ashes
+s251000	Raya Lucaria Soldier Ashes
+s257000	Redmane Knight Ogha
+s235000	Rotten Stray Ashes
+s213000	Skeletal Bandit Ashes
+s212000	Skeletal Militiaman Ashes
+s246000	Soldjars of Fortune Ashes
+s236000	Spirit Jellyfish Ashes
+s238000	Stormhawk Deenh
+s219000	Twinsage Sorcerer Ashes
+s242000	Vulgar Militia Ashes
+s240000	Wandering Noble Ashes
+s237000	Warhawk Ashes
+s210000	Winged Misbegotten Ashes
+@Crystal Tears
+g11004,11005	Cerulean Crystal Tear
+g11025	Cerulean Hidden Tear
+g11007	Crimson Bubbletear
+g11002,11003	Crimson Crystal Tear
+g11009	Crimsonburst Crystal Tear
+g11000	Crimsonspill Crystal Tear
+g11020	Crimsonwhorl Bubbletear
+g11022	Dexterity-knot Crystal Tear
+g11024	Faith-knot Crystal Tear
+g11028	Flame-Shrouding Cracked Tear
+g11010	Greenburst Crystal Tear
+g11001	Greenspill Crystal Tear
+g11031	Holy-Shrouding Cracked Tear
+g11023	Intelligence-knot Crystal Tear
+g11018	Leaden Hardtear
+g11030	Lightning-Shrouding Cracked Tear
+g11029	Magic-Shrouding Cracked Tear
+g11008	Opaline Bubbletear
+g11011	Opaline Hardtear
+g11027	Purifying Crystal Tear
+g11016,11017	Ruptured Crystal Tear
+g11006	Speckled Hardtear
+g11014	Spiked Cracked Tear
+g11026	Stonebarb Cracked Tear
+g11021	Strength-knot Crystal Tear
+g11013	Thorny Cracked Tear
+g11019	Twiggy Cracked Tear
+g11015	Windy Crystal Tear
+g11012	Winged Crystal Tear
+@Great Runes
+g191,8148	Godrick's Great Rune
+g192,8149	Radahn's Great Rune
+g193,8150	Morgott's Great Rune
+g194,8151	Rykard's Great Rune
+g195,8152	Mohg's Great Rune
+g196,8153	Malenia's Great Rune
+g10080	Great Rune of the Unborn
+@Remembrances
+g2963	Elden Remembrance
+g2957	Remembrance of Hoarah Loux
+g2956	Remembrance of the Black Blade
+g2953	Remembrance of the Blasphemous
+g2955	Remembrance of the Blood Lord
+g2958	Remembrance of the Dragonlord
+g2961	Remembrance of the Fire Giant
+g2959	Remembrance of the Full Moon Queen
+g2950	Remembrance of the Grafted
+g2960	Remembrance of the Lichdragon
+g2964	Remembrance of the Naturalborn
+g2952	Remembrance of the Omen King
+g2962	Remembrance of the Regal Ancestor
+g2954	Remembrance of the Rot Goddess
+g2951	Remembrance of the Starscourge
+@Whetblades
+g8590	Whetstone Knife
+g8970	Iron Whetblade
+g8971	Red-Hot Whetblade
+g8972	Sanctified Whetblade
+g8973	Glintstone Whetblade
+g8974	Black Whetblade
+@Cookbooks
+g9400	Ancient Dragon Apostle's Cookbook [1]
+g9401	Ancient Dragon Apostle's Cookbook [2]
+g9403	Ancient Dragon Apostle's Cookbook [3]
+g9402	Ancient Dragon Apostle's Cookbook [4]
+g9320	Armorer's Cookbook [1]
+g9321	Armorer's Cookbook [2]
+g9328	Armorer's Cookbook [3]
+g9326	Armorer's Cookbook [4]
+g9331	Armorer's Cookbook [5]
+g9330	Armorer's Cookbook [6]
+g9325	Armorer's Cookbook [7]
+g9420	Fevor's Cookbook [1]
+g9422	Fevor's Cookbook [2]
+g9421	Fevor's Cookbook [3]
+g9440	Frenzied's Cookbook [1]
+g9441	Frenzied's Cookbook [2]
+g9341	Glintstone Craftsman's Cookbook [1]
+g9345	Glintstone Craftsman's Cookbook [2]
+g9348	Glintstone Craftsman's Cookbook [3]
+g9340	Glintstone Craftsman's Cookbook [4]
+g9342	Glintstone Craftsman's Cookbook [5]
+g9346	Glintstone Craftsman's Cookbook [6]
+g9347	Glintstone Craftsman's Cookbook [7]
+g9344	Glintstone Craftsman's Cookbook [8]
+g9361	Missionary's Cookbook [1]
+g9360	Missionary's Cookbook [2]
+g9365	Missionary's Cookbook [3]
+g9364	Missionary's Cookbook [4]
+g9363	Missionary's Cookbook [5]
+g9313	Missionary's Cookbook [6]
+g9423	Missionary's Cookbook [7]
+g9303	Nomadic Warrior's Cookbook [10]
+g9322	Nomadic Warrior's Cookbook [11]
+g9306	Nomadic Warrior's Cookbook [12]
+g9308	Nomadic Warrior's Cookbook [13]
+g9387	Nomadic Warrior's Cookbook [14]
+g9390	Nomadic Warrior's Cookbook [15]
+g9329	Nomadic Warrior's Cookbook [16]
+g9310	Nomadic Warrior's Cookbook [17]
+g9327	Nomadic Warrior's Cookbook [18]
+g9307	Nomadic Warrior's Cookbook [19]
+g9300	Nomadic Warrior's Cookbook [1]
+g9323	Nomadic Warrior's Cookbook [20]
+g9312	Nomadic Warrior's Cookbook [21]
+g9389	Nomadic Warrior's Cookbook [22]
+g9309	Nomadic Warrior's Cookbook [23]
+g9391	Nomadic Warrior's Cookbook [24]
+g9311	Nomadic Warrior's Cookbook [2]
+g9301	Nomadic Warrior's Cookbook [3]
+g9380	Nomadic Warrior's Cookbook [4]
+g9383	Nomadic Warrior's Cookbook [5]
+g9302	Nomadic Warrior's Cookbook [6]
+g9305	Nomadic Warrior's Cookbook [7]
+g9388	Nomadic Warrior's Cookbook [8]
+g9343	Nomadic Warrior's Cookbook [9]
+g9384	Perfumer's Cookbook [1]
+g9385	Perfumer's Cookbook [2]
+g9386	Perfumer's Cookbook [3]
+g9392	Perfumer's Cookbook [4]
+@Bell Bearings
+g8937	Abandoned Merchant's Bell Bearing
+g8916	Bernahl's Bell Bearing
+g8942	Blackguard's Bell Bearing
+g8945	Bone Peddler's Bell Bearing
+g8943	Corhyn's Bell Bearing
+g8915	D's Bell Bearing
+g8963	Ghost-Glovewort Picker's Bell Bearing [1]
+g8964	Ghost-Glovewort Picker's Bell Bearing [2]
+g8965	Ghost-Glovewort Picker's Bell Bearing [3]
+g8960	Glovewort Picker's Bell Bearing [1]
+g8961	Glovewort Picker's Bell Bearing [2]
+g8962	Glovewort Picker's Bell Bearing [3]
+g8918	Gostoc's Bell Bearing
+g8944	Gowry's Bell Bearing
+g8948	Gravity Stone Peddler's Bell Bearing
+g8929	Hermit Merchant's Bell Bearing [1]
+g8936	Hermit Merchant's Bell Bearing [2]
+g8938	Hermit Merchant's Bell Bearing [3]
+g8940	Iji's Bell Bearing
+g8939	Imprisoned Merchant's Bell Bearing
+g8926	Isolated Merchant's Bell Bearing [1]
+g8927	Isolated Merchant's Bell Bearing [2]
+g8935	Isolated Merchant's Bell Bearing [3]
+g8920	Kalé's Bell Bearing
+g8946	Meat Peddler's Bell Bearing
+g8947	Medicine Peddler's Bell Bearing
+g8917	Miriel's Bell Bearing
+g8933	Nomadic Merchant's Bell Bearing [10]
+g8921	Nomadic Merchant's Bell Bearing [1]
+g8922	Nomadic Merchant's Bell Bearing [2]
+g8923	Nomadic Merchant's Bell Bearing [3]
+g8924	Nomadic Merchant's Bell Bearing [4]
+g8925	Nomadic Merchant's Bell Bearing [5]
+g8928	Nomadic Merchant's Bell Bearing [6]
+g8930	Nomadic Merchant's Bell Bearing [7]
+g8931	Nomadic Merchant's Bell Bearing [8]
+g8932	Nomadic Merchant's Bell Bearing [9]
+g8912	Patches' Bell Bearing
+g8910	Pidia's Bell Bearing
+g8941	Rogier's Bell Bearing
+g8913	Sellen's Bell Bearing
+g8911	Seluvis's Bell Bearing
+g8951	Smithing-Stone Miner's Bell Bearing [1]
+g8952	Smithing-Stone Miner's Bell Bearing [2]
+g8953	Smithing-Stone Miner's Bell Bearing [3]
+g8954	Smithing-Stone Miner's Bell Bearing [4]
+g8955	Somberstone Miner's Bell Bearing [1]
+g8956	Somberstone Miner's Bell Bearing [2]
+g8957	Somberstone Miner's Bell Bearing [3]
+g8958	Somberstone Miner's Bell Bearing [4]
+g8959	Somberstone Miner's Bell Bearing [5]
+g8919	Thops's Bell Bearing
+@Map Fragments
+g8600	Limgrave, West
+g8601	Weeping Peninsula
+g8602	Limgrave, East
+g8603	Liurnia, East
+g8604	Liurnia, North
+g8605	Liurnia, West
+g8606	Altus Plateau
+g8607	Leyndell, Royal Capital
+g8608	Mt. Gelmir
+g8609	Caelid
+g8610	Dragonbarrow
+g8611	Mountaintops of the Giants, West
+g8612	Mountaintops of the Giants, East
+g8613	Ainsel River
+g8614	Lake of Rot
+g8615	Siofra River
+g8616	Mohgwyn Palace
+g8617	Deeproot Depths
+g8618	Consecrated Snowfield

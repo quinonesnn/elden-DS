@@ -10,9 +10,9 @@ src=$root/runtime/android/app/src/main/java
 rm -rf "$work/dex" "$work/jars" "$work/classes" "$work/test" "$work/out" "$work/new"
 mkdir -p "$work"/{dex,jars,classes,test,out,new}
 
-base=$work/base-0.30.2.apk
-[ -f "$base" ] || curl -sSfL -o "$base" https://github.com/Hargels/elden-DS/releases/download/v0.30.2/Elden-DS.apk
-echo "8ca845abc269afa1023bbe36374523474cf3874785f6f11632cce72eb2930b33  $base" | sha256sum -c -
+base=$work/base-0.30.3.apk
+[ -f "$base" ] || curl -sSfL -o "$base" https://github.com/Hargels/elden-DS/releases/download/v0.30.3/Elden-DS.apk
+echo "e917ae9f13e0d5510c4704ee67c387a3c05a8486c5cd6ba8492706975e48eae4  $base" | sha256sum -c -
 
 mvn -q -B -f "$root/ci/pom.xml" dependency:copy-dependencies -DoutputDirectory="$work/dex2jar"
 unzip -q "$base" 'classes*.dex' -d "$work/dex"

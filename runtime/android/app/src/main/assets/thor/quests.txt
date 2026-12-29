@@ -1,4 +1,4 @@
-# Quest guide for the second screen. "= name | start | warning", then one step a line. "[flag]" at a line's end ticks that step by itself.
+# Quest guide for the second screen. "= name | start | warning", then one step a line. "[flag]" at a line's end ticks that step by itself, "[i<number>]" once that item was in the bag.
 = Ranni | Caria Manor, north-west Liurnia | Finish Seluvis before giving Ranni the Fingerslayer Blade
 Get through Caria Manor and beat Royal Knight Loretta [1035500800]
 Speak to Ranni at Ranni's Rise and agree to serve her
@@ -6,13 +6,13 @@ Speak to Blaidd, Iji and Seluvis downstairs, then to Ranni again
 Speak to Blaidd in Siofra River
 Beat Starscourge Radahn at Redmane Castle [1252380800]
 Drop into the crater south of Fort Haight to reach Nokron
-Take the Fingerslayer Blade from Night's Sacred Ground
-Give it to Ranni for the Carian Inverted Statue
-Use the statue in Carian Study Hall and take the Cursemark of Death
+Take the Fingerslayer Blade from Night's Sacred Ground [i8159]
+Give it to Ranni for the Carian Inverted Statue [i8111]
+Use the statue in Carian Study Hall and take the Cursemark of Death [i8191]
 Take the waygate at Renna's Rise to Ainsel River Main
 Pick up Miniature Ranni and talk to it at a grace until it answers
-Beat the Baleful Shadow past Nokstella for the Discarded Palace Key
-Open the chest by Rennala with the key for the Dark Moon Ring
+Beat the Baleful Shadow past Nokstella for the Discarded Palace Key [i8199]
+Open the chest by Rennala with the key for the Dark Moon Ring [i8121]
 Cross the Lake of Rot and beat Astel [12040800]
 Go up to Moonlight Altar and give Ranni the ring below the cathedral
 = Millicent | Gowry's Shack, Sellia in Caelid | Talk to her at every stop, she moves on as you progress
@@ -21,7 +21,7 @@ Beat Commander O'Neil in the Swamp of Aeonia [1049380800]
 Give Gowry the needle, then come back for the repaired one
 Give the needle to Millicent at the Church of the Plague
 Speak to her again there, then at Gowry's Shack
-Find the Valkyrie's Prosthesis in the Shaded Castle
+Find the Valkyrie's Prosthesis in the Shaded Castle [i8977]
 Give it to her at Erdtree-Gazing Hill in Altus
 Beat the Godskin Apostle at Dominula, then speak to her nearby [1042550800]
 Speak to her at the Ancient Snow Valley Ruins
@@ -34,11 +34,11 @@ Meet Rogier in Stormveil's chapel
 Beat Godrick and speak to Rogier at the Roundtable [10000800]
 Touch the bloodstain by the giant face under Stormveil, then tell Rogier
 Let Fia hold you and ask to talk in private
-Find the Black Knifeprint in the Black Knife Catacombs for Rogier
-Keep speaking to Fia until she gives you the Weathered Dagger
+Find the Black Knifeprint in the Black Knife Catacombs for Rogier [i8172]
+Keep speaking to Fia until she gives you the Weathered Dagger [i8980]
 Give the dagger to D, then reload the Roundtable
 Look behind the Roundtable's far door for what happened
-Get the Cursemark of Death (Ranni's quest)
+Get the Cursemark of Death (Ranni's quest) [i8191]
 Beat Fia's champions in Deeproot Depths
 Let Fia hold you, then give her the Cursemark
 Enter her dream and beat Fortissax [12030850]
@@ -79,7 +79,7 @@ Speak to Tanith and join the manor
 Do the first contract: Old Knight Istvan
 Do the second contract: Rileigh the Idle
 Do the last contract: Juno Hoslow
-Find the Serpent's Amnion in the manor and show Rya
+Find the Serpent's Amnion in the manor and show Rya [i8129]
 Decide what to do with Tanith's tonic
 Beat Rykard [16000800]
 Look for Rya's letter and speak to Tanith
@@ -88,7 +88,7 @@ Speak to him at the start of the game
 Beat Godrick, then find him at Rose Church [10000800]
 Invade three times, or beat Magnus at Writheblood Ruins
 Soak the cloth in a maiden's blood, such as at the Church of Inhibition
-Take the medal: it leads to Mohgwyn Palace
+Take the medal: it leads to Mohgwyn Palace [i2160]
 Use the red sign near the palace to fight him
 = Goldmask and Corhyn | Roundtable Hold | Do the Leyndell steps before the Erdtree burns. One step needs 37 Intelligence
 Meet Corhyn at the Roundtable
@@ -100,9 +100,9 @@ Tell Goldmask, then Corhyn
 Meet them at Stargazers' Ruins on the Mountaintops
 Find Goldmask in the Ashen Capital and take the mending rune
 = Dung Eater | Roundtable Hold | Give the Seedbed Curses before the Erdtree burns
-Find a Seedbed Curse, such as in Leyndell
+Find a Seedbed Curse, such as in Leyndell [i8193]
 Speak to the Dung Eater in the Roundtable's back room
-Take his key and free him in the sewers under Leyndell
+Take his key and free him in the sewers under Leyndell [i8197]
 Beat him at the outer moat near the capital
 Speak to him at the Roundtable, then in his cell
 Give him five Seedbed Curses for the mending rune
@@ -111,11 +111,11 @@ Finish Irina and Edgar's quest first
 Give her a Shabriri Grape at Lake-Facing Cliffs
 Give her another at the Purified Ruins
 Give her another at Gate Town Bridge
-Beat Vyke by the Church of Inhibition for the Fingerprint Grape
+Beat Vyke by the Church of Inhibition for the Fingerprint Grape [i8126]
 Give it to her at Bellum Church
 Meet her at the Frenzied Flame's door far below Leyndell
 = Irina and Edgar | Bridge of Sacrifice, Weeping Peninsula | -
-Take Irina's letter
+Take Irina's letter [i8131]
 Give it to Edgar at the top of Castle Morne
 Beat the Leonine Misbegotten [1043300800]
 Speak to Edgar, then go back to Irina
@@ -125,17 +125,17 @@ Hit the talking bush
 Meet him in Coastal Cave and clear it for his sewing needle
 Give it to him at the cave
 Meet him in Liurnia, then at graces further on
-Find the Gold Sewing Needle and give it to him
+Find the Gold Sewing Needle and give it to him [i8162]
 Play the "You're beautiful" pate for him near Leyndell
 = Latenna | Slumbering Wolf's Shack, Liurnia | -
-Get the medallion half from Albus in the Village of the Albinaurics
+Get the medallion half from Albus in the Village of the Albinaurics [i8176]
 Speak to Latenna past Lakeside Crystal Cave
-Get the other half from Castle Sol
+Get the other half from Castle Sol [i8175]
 Reach the Consecrated Snowfield
 Summon her at the Apostate Derelict
 = Roderika | Stormhill Shack | Speak to her before you go deep into Liurnia
 Speak to her until she gives you a spirit ash
-Bring the Chrysalids' Memento from Stormveil
+Bring the Chrysalids' Memento from Stormveil [i8171]
 Meet her at the Roundtable
 Go between her and Hewg until she becomes a spirit tuner
 = Diallos and Jarburg | Roundtable Hold | -

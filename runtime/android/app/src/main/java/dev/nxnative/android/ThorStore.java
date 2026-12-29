@@ -20,7 +20,15 @@ final class ThorStore {
     static final int PIN_MINE = 0, PIN_GRACE = 1, PIN_BOSS = 2, PIN_DEATH = 3;
     static final class Quest { String name, start, warning; final List<String> steps = new ArrayList<>(); final List<Integer> flags = new ArrayList<>(); }
     static final class Region { String name; final List<Boss> bosses = new ArrayList<>(); }
-    static final class Boss { int flag; String name, place; }
+    /** area 0: not known where; rough: only the 256 m square is */
+    static final class Boss { int flag, area; float x, z; boolean rough; String name, place; }
+    /** Something to collect: its keys, a kind's letter and a number each (a w weapon, a armor, t talisman, x ash of war, s spirit ash, g the rest); any of them will do */
+    static final class Thing { String name; String[] keys; }
+    static final class Group { String name; final List<Thing> things = new ArrayList<>(); }
+    static final class Spot { String name, sub; int area; float x, z; String key() { return "spot\t" + area + "," + (int) x + "," + (int) z; } }
+    static final class Spots { String name; final List<Spot> list = new ArrayList<>(); }
+    /** Where the map leads: key is a boss's flag (0 for other things), block the map block it is in when that has a frame of its own */
+    static final class Lead { int area, flag, block; float x, z; boolean rough; String name; }
     /** One area's ground: 32 m cells walked near, pins, and how the user's picture lies on it (metres to picture: scale, then offsets) */
     static final class Area { final HashSet<Long> cells = new HashSet<>(); final List<Pin> pins = new ArrayList<>(); float scale, dx, dz; boolean dirty; }
 
@@ -66,7 +74,7 @@ final class ThorStore {
                 at = new Quest(); at.name = p[0]; at.start = p[1]; at.warning = p[2].equals("-") ? "" : p[2]; quests.add(at);
             } else if (at != null) {
                 int o = l.lastIndexOf(" [");
-                at.flags.add(o > 0 ? Integer.valueOf(l.substring(o + 2, l.length() - 1)) : 0);
+                at.flags.add(o <= 0 ? 0 : l.charAt(o + 2) == 'i' ? -Integer.parseInt(l.substring(o + 3, l.length() - 1)) : Integer.valueOf(l.substring(o + 2, l.length() - 1)));   // below 0: an item
                 at.steps.add(o > 0 ? l.substring(0, o) : l);
             }
         }
@@ -74,7 +82,7 @@ final class ThorStore {
         for (String l : lines(b)) {
             if (l.charAt(0) == '@') { r = new Region(); r.name = l.substring(1); regions.add(r); continue; }
             String[] p = l.split("\t", -1);
-            Boss x = new Boss(); x.flag = Integer.parseInt(p[0]); x.name = p[1]; x.place = p[2]; r.bosses.add(x); bossNames.put(x.flag, x.name);
+            Boss x = new Boss(); x.flag = Integer.parseInt(p[0]); x.name = p[1]; x.place = p[2]; if (p.length > 6) { x.area = Integer.parseInt(p[3]); x.x = Float.parseFloat(p[4]); x.z = Float.parseFloat(p[5]); x.rough = p[6].equals("1"); } r.bosses.add(x); bossNames.put(x.flag, x.name);
         }
         List<String> gl = lines(g); graces = new int[gl.size()];
         for (int k = 0; k < graces.length; k++) graces[k] = Integer.parseInt(gl.get(k));
@@ -86,6 +94,45 @@ final class ThorStore {
             Weapon x = new Weapon(); x.icon = Integer.parseInt(p[1]); x.kind = Integer.parseInt(p[2]); x.name = p[3]; weapons.put(Integer.valueOf(p[0]), x);
         }
     }
+    final List<Group> collect = new ArrayList<>(); final List<Spots> places = new ArrayList<>();
+    void lists(InputStream p1, InputStream c1) throws IOException {
+        Spots s = null; Group g = null;
+        for (String l : lines(p1)) {
+            if (l.charAt(0) == '@') { s = new Spots(); s.name = l.substring(1); places.add(s); continue; }
+            String[] p = l.split("\t", -1); Spot x = new Spot(); x.name = p[0]; x.sub = p[1]; x.area = Integer.parseInt(p[2]); x.x = Float.parseFloat(p[3]); x.z = Float.parseFloat(p[4]); s.list.add(x);
+        }
+        for (String l : lines(c1)) {
+            if (l.charAt(0) == '@') { g = new Group(); g.name = l.substring(1); collect.add(g); continue; }
+            int t = l.indexOf('\t'); Thing x = new Thing(); x.name = l.substring(t + 1); x.keys = l.substring(1, t).split(",");
+            for (int i = 0; i < x.keys.length; i++) x.keys[i] = l.charAt(0) + x.keys[i];
+            g.things.add(x);
+        }
+    }
+
+    // ---- what each character has had in the bag: once seen it stays ticked, sold or given away ----
+
+    private final HashMap<String, HashSet<String>> had = new HashMap<>();
+    private volatile HashSet<String> mine = new HashSet<>(); private volatile String who = "0"; private boolean hadDirty;
+    /** What is in the bag now; true when any of it is new, or it is another character's */
+    synchronized boolean found(String character, HashSet<String> bag) {
+        boolean other = !character.equals(who); HashSet<String> was = had.get(character);
+        if (was != null && was.containsAll(bag)) { if (other) { who = character; mine = was; } return other; }
+        HashSet<String> now = new HashSet<>(bag); if (was != null) now.addAll(was);   // a new set: the screen may be reading the old one
+        had.put(character, now); who = character; mine = now; hadDirty = true;
+        return true;
+    }
+    boolean has(String key) { return mine.contains(key); }
+    private String hand(Thing t) { return "item\t" + who + "\t" + t.keys[0]; }
+    boolean has(Thing t) { for (String k : t.keys) if (mine.contains(k)) return true; return ticks.contains(hand(t)); }
+    synchronized void tick(Thing t) { String k = hand(t); if (!ticks.remove(k)) ticks.add(k); dirty = true; }
+
+    // ---- where the map leads ----
+
+    volatile Lead lead;
+    synchronized void lead(Lead l) { lead = l; put("leaditem", ""); put("lead", l == null ? "" : l.area + "|" + l.x + "|" + l.z + "|" + (l.rough ? 1 : 0) + "|" + l.flag + "|" + l.block + "|" + l.name); }
+    /** The block a boss's own room is in (30020800: 300200), 0 for those under the open sky */
+    static int block(int flag) { return flag > 0 && flag < 100000000 ? flag / 1000000 * 10000 + flag / 10000 % 100 * 100 : 0; }
+
     static final class Weapon { int icon, kind; String name; }
     static final int STAFF = 57, SEAL = 61;
     /** By their number without the upgrade and the affinity; those of the expansion are not in the list */
@@ -109,6 +156,11 @@ final class ThorStore {
         }
         if (buttons.isEmpty()) for (int a : ThorPanel.FIRST) buttons.add(new Button("", a));
         notes.addAll(file("notes.txt")); ticks.addAll(file("quests.txt"));
+        for (String l : file("found.txt")) { int t = l.indexOf('\t'); if (t <= 0) continue; HashSet<String> s = had.get(l.substring(0, t)); if (s == null) had.put(l.substring(0, t), s = new HashSet<>()); s.add(l.substring(t + 1)); }
+        String[] p = get("lead", "").split("\\|", 7);
+        if (p.length == 7) try {
+            Lead l = new Lead(); l.area = Integer.parseInt(p[0]); l.x = Float.parseFloat(p[1]); l.z = Float.parseFloat(p[2]); l.rough = p[3].equals("1"); l.flag = Integer.parseInt(p[4]); l.block = Integer.parseInt(p[5]); l.name = p[6]; lead = l;
+        } catch (NumberFormatException e) { /* a line edited by hand */ }
     }
 
     String get(String k, String or) { return set.getProperty(k, or); }
@@ -174,6 +226,10 @@ final class ThorStore {
                 out.put("buttons.txt", l);
                 out.put("notes.txt", new ArrayList<>(notes)); out.put("quests.txt", new ArrayList<>(ticks));
                 dirty = false;
+            }
+            if (hadDirty) {
+                List<String> l = new ArrayList<>(); for (String c : had.keySet()) for (String k : had.get(c)) l.add(c + "\t" + k);
+                out.put("found.txt", l); hadDirty = false;
             }
             for (Integer id : areas.keySet()) {
                 Area a = areas.get(id);
