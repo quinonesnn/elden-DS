@@ -19,6 +19,7 @@ public class ThorItemsTest {
         b.putInt(0x148, 0); b.putInt(0x150, 5000);
         b.putFloat(0x220, 10f); b.putFloat(0x224, 20f); b.putFloat(0x228, 30f);
         b.putInt(0x20C, 2); b.putLong(0x260, 0x80); b.putInt(0x280, 1042360800);
+        b.putLong(0x268, 0x90); b.putInt(0x29C, 523000000); b.putInt(0x2A0, 1000);
         return b.array();
     }
     static byte[] param(int[][] rows) {   // {id, item, kind, flag}
@@ -94,7 +95,7 @@ public class ThorItemsTest {
         byte[] conv = conv();
         try (RandomAccessFile f = new RandomAccessFile(mem, "rw")) { f.seek(0x5000); f.write(graces); f.seek(0x7000); f.write(points); f.seek(0x9000); f.write(conv); }
         ThorItems.Tables t4 = ThorItems.tables(maps.getPath(), mem.getPath(), null, 4096, found, later, new ThorItems.Search(), quiet);
-        check(t4.all(), "all four tables in one pass");
+        check(t4.lots != null && t4.graces != null && t4.marks != null && t4.convs != null && !t4.all(), "four tables in one pass, the fifth still wanted");
         Map<Integer, String> places = new HashMap<>(); places.put(900, "A Grace"); places.put(901, "A Church");
         List<ThorItems.Item> more = new ArrayList<>();
         ThorItems.points(more, t4.graces, places, ThorItems.GRACE);
@@ -109,6 +110,17 @@ public class ThorItemsTest {
         Map<Integer, String> bossNames = new HashMap<>(); bossNames.put(1042360800, "Tree Sentinel");
         ThorItems.bosses(more, at, bossNames);
         check(more.get(2).cat == ThorItems.BOSS && more.get(2).key().equals("boss\t1042360800"), "a boss shares its tick with the list of bosses");
+        // characters who talk, named through their kind
+        byte[] npcs = table2(ThorFormats.NPCS, 0x2E0, 523000000, new int[] {0x0C, 903}, new float[] {0, 0}, new int[] {0, 0, 0});
+        try (RandomAccessFile f = new RandomAccessFile(mem, "rw")) { f.seek(0xB000); f.write(npcs); }
+        Map<Integer, Integer> kinds = ThorItems.tables(maps.getPath(), mem.getPath(), null, 4096, found, later, new ThorItems.Search(), quiet).npcs;
+        check(kinds != null && kinds.get(523000000) == 903, "character names' numbers");
+        List<ThorFormats.Person> who = ThorFormats.people(msb());
+        check(who.size() == 1 && who.get(0).npc == 523000000 && who.get(0).z == 30, "a character who talks, from an MSB");
+        Map<Integer, List<ThorFormats.Person>> folk = new HashMap<>(); folk.put(block, who);
+        Map<Integer, String> npcText = new HashMap<>(); npcText.put(903, "Merchant Kale");
+        List<ThorItems.Item> met = new ArrayList<>(); ThorItems.people(met, folk, kinds, npcText, new HashSet<String>());
+        check(met.size() == 1 && met.get(0).cat == ThorItems.PERSON && ThorItems.sells(met.get(0).name), "an NPC with a name, and a merchant");
         check(ThorItems.load(ThorItems.save(more)).get(0).wx == more.get(0).wx, "world positions kept");
         Map<Integer, String> goods = new HashMap<>(), weapons = new HashMap<>();
         ThorFormats.texts(fmg(10010, "Golden Seed"), goods); ThorFormats.texts(fmg(1000000, "Dagger"), weapons);

@@ -581,7 +581,7 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
     private final class Bars implements Runnable { final ThorHudArt h; Bars(ThorHudArt h) { this.h = h; } @Override public void run() { panel.hud = h; if ((panel.tab == ThorPanel.HOME || panel.tab == ThorPanel.SETTINGS) && !panel.dim) redraw(); } }
     /** The item map's list: from the file of an earlier run, else read once from the game package and the running game. Each step is shown and written to items-report.txt */
     private final class Loot implements Runnable, ThorData.Log {
-        private static final String FILE = "map-v2.tsv";
+        private static final String FILE = "map-v3.tsv";
         private final File game;
         private final long begun = SystemClock.uptimeMillis();
         private java.io.FileWriter report;
@@ -618,12 +618,15 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
             java.util.List<ThorItems.Found> found = new java.util.ArrayList<>();
             java.util.Map<Integer, java.util.Map<Integer, float[]>> foes = new java.util.LinkedHashMap<>();
             int bad = 0, done = 0, badFoes = 0;
+            java.util.Map<Integer, java.util.List<ThorFormats.Person>> folk = new java.util.LinkedHashMap<>();
             for (java.util.Map.Entry<String, Object[]> e : msbs.entrySet()) {
                 if (done++ % 50 == 0) say("Item map: reading map " + done + " of " + msbs.size());
                 int block = ThorItems.block(e.getKey());
                 try {
                     byte[] map = bytes(e.getValue());
                     ThorItems.add(found, block, ThorFormats.treasures(map));
+                    try { java.util.List<ThorFormats.Person> who = ThorFormats.people(map); if (!who.isEmpty() && !folk.containsKey(block)) folk.put(block, who); }
+                    catch (IOException | RuntimeException x) { if (badFoes++ < 5) report(e.getKey() + " people: " + x); }
                     try { java.util.Map<Integer, float[]> at = ThorFormats.characters(map, store.bossNames.keySet()); if (!at.isEmpty() && !foes.containsKey(block)) foes.put(block, at); }
                     catch (IOException | RuntimeException x) { if (badFoes++ < 5) report(e.getKey() + " characters: " + x); }
                 } catch (IOException | RuntimeException x) { if (bad++ < 5) report(e.getKey() + ": " + x); }
@@ -632,7 +635,7 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
             if (found.isEmpty()) { say(msbs.isEmpty() ? "Item map: no map files in your game" : "Item map: map files could not be read"); return null; }
             line("Item map: reading item names");
             java.util.Map<Integer, java.util.Map<Integer, String>> names = new HashMap<>();
-            String[] files = {"GoodsName", "WeaponName", "ProtectorName", "AccessoryName", "GemName", "PlaceName"};
+            String[] files = {"GoodsName", "WeaponName", "ProtectorName", "AccessoryName", "GemName", "PlaceName", "NpcName"};
             for (java.util.Map.Entry<String, Object[]> t : texts.entrySet()) {
                 try {
                     java.util.Map<String, byte[]> in = new java.util.TreeMap<>(ThorFormats.bundle(bytes(t.getValue())));
@@ -649,13 +652,14 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
             ThorItems.Tables t = ThorItems.tables("/proc/self/maps", memory, "/proc/self/pagemap",
                     (int) android.system.Os.sysconf(android.system.OsConstants._SC_PAGESIZE), found, System.currentTimeMillis() + 300000, how, this);
             report("searched " + (how.scanned >> 20) + " MB of " + how.regions + " regions: names " + how.names + " times, " + how.tables + " tables" + (how.late ? ", out of time" : ""));
-            report("tables: loot " + (t.lots != null) + ", graces " + (t.graces != null) + ", map points " + (t.marks != null) + ", block places " + (t.convs != null));
+            report("tables: loot " + (t.lots != null) + ", graces " + (t.graces != null) + ", map points " + (t.marks != null) + ", block places " + (t.convs != null) + ", characters " + (t.npcs != null));
             java.util.List<ThorItems.Item> list = t.lots == null ? new java.util.ArrayList<ThorItems.Item>() : ThorItems.join(found, t.lots, names);
             report(list.size() + " items");
             java.util.Map<Integer, String> places = names.get(6);
             if (t.graces != null) ThorItems.points(list, t.graces, places, ThorItems.GRACE);
             ThorItems.bosses(list, foes, store.bossNames);
             if (t.marks != null) ThorItems.points(list, t.marks, places, ThorItems.PLACE);
+            if (t.npcs != null) ThorItems.people(list, folk, t.npcs, names.get(7), new HashSet<String>(store.bossNames.values()));
             if (t.convs != null) ThorItems.world(list, t.convs);
             int[] count = new int[ThorItems.CATS.length]; for (ThorItems.Item i : list) count[i.cat]++;
             report("listed " + java.util.Arrays.toString(count) + " of " + java.util.Arrays.toString(ThorItems.CATS) + "; bosses known " + store.bossNames.size());

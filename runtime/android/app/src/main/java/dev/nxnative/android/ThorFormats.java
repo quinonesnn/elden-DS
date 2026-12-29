@@ -17,6 +17,8 @@ final class ThorFormats {
     static final class Point { int row, flag, block, text; float x, z; }
     /** How a block with a frame of its own lies in another's: a place of it, and the same place there */
     static final class Conv { int src, dst; float sx, sz, dx, dz; }
+    /** A character placed in a block who can be spoken to */
+    static final class Person { int npc; float x, y, z; }
     static final class Lot { final int[] item = new int[8], kind = new int[8]; int flag; }
     static final int GOODS = 1, WEAPON = 2, ARMOR = 3, TALISMAN = 4, ASH = 5, CUSTOM = 6;
 
@@ -79,9 +81,31 @@ final class ThorFormats {
         return out;
     }
 
+    /** The characters of a block that have something to say (a talk script). Where one is placed at more than one point of a quest, each place is listed */
+    static List<Person> people(byte[] b) throws IOException {
+        List<Person> out = new ArrayList<>();
+        for (long p : list(b, "PARTS_PARAM_ST")) {
+            if (i32(b, p + 0x0C) != 2) continue;
+            long data = i64(b, p + 0x68);
+            if (data <= 0) continue;
+            int npc = i32(b, p + data + 0x0C), talk = i32(b, p + data + 0x10);
+            if (npc <= 0 || talk <= 0) continue;
+            Person c = new Person(); c.npc = npc; c.x = f32(b, p + 0x20); c.y = f32(b, p + 0x24); c.z = f32(b, p + 0x28);
+            out.add(c);
+        }
+        return out;
+    }
+
     // ---- PARAM: the item lot table ----
 
-    static final String LOTS = "ITEMLOT_PARAM_ST", GRACES = "BONFIRE_WARP_PARAM_ST", POINTS = "WORLD_MAP_POINT_PARAM_ST", CONVS = "WORLD_MAP_LEGACY_CONV_PARAM_ST";
+    static final String LOTS = "ITEMLOT_PARAM_ST", GRACES = "BONFIRE_WARP_PARAM_ST", POINTS = "WORLD_MAP_POINT_PARAM_ST", CONVS = "WORLD_MAP_LEGACY_CONV_PARAM_ST", NPCS = "NPC_PARAM_ST";
+
+    /** Each kind of character's name number, where it has one */
+    static Map<Integer, Integer> npcNames(byte[] b, int from) throws IOException {
+        Map<Integer, Integer> out = new HashMap<>();
+        for (Map.Entry<Integer, Integer> e : rows(b, from, NPCS, 0x10).entrySet()) { int n = i32(b, e.getValue() + 0x0C); if (n > 0) out.put(e.getKey(), n); }
+        return out;
+    }
 
     /** The rows of the parameter table of this type that begins at b[from]: each row's number to where its data lies */
     static Map<Integer, Integer> rows(byte[] b, int from, String type, int bytes) throws IOException {

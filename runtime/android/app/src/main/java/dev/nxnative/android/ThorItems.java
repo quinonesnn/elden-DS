@@ -14,15 +14,15 @@ import java.util.Map;
  * from the item lot table the running game holds, names from the game's English texts. Of the items only treasures: enemy drops, gifts and shops are not in it. No Android classes
  */
 final class ThorItems {
-    static final String[] CATS = {"Upgrades", "Weapons", "Armor", "Talismans", "Ashes of War", "Spells", "Items", "Graces", "Bosses", "Places"};
-    static final int UPGRADE = 0, WEAPONS = 1, ARMORS = 2, TALISMANS = 3, ASHES = 4, SPELLS = 5, OTHER = 6, GRACE = 7, BOSS = 8, PLACE = 9;
+    static final String[] CATS = {"Upgrades", "Weapons", "Armor", "Talismans", "Ashes of War", "Spells", "Items", "Graces", "Bosses", "Places", "NPCs"};
+    static final int UPGRADE = 0, WEAPONS = 1, ARMORS = 2, TALISMANS = 3, ASHES = 4, SPELLS = 5, OTHER = 6, GRACE = 7, BOSS = 8, PLACE = 9, PERSON = 10;
 
     /** area as in ThorData.Place; x, z in that area's metres */
     static final class Item {
         /** lot: the number of what it was read from; wa, wx, wz: the same spot on the world's map, wa 0 when the game gives none */
         int lot, flag, area, cat, wa; float x, z, wx, wz; String name;
         /** What a tick by hand is kept under. A boss's is the one the list of bosses uses */
-        String key() { return cat == BOSS ? "boss\t" + flag : cat == GRACE || cat == PLACE ? "mark\t" + cat + ":" + lot : "loot\t" + lot; }
+        String key() { return cat == BOSS ? "boss\t" + flag : cat == GRACE || cat == PLACE ? "mark\t" + cat + ":" + lot : cat == PERSON ? "npc\t" + area + ":" + name : "loot\t" + lot; }
     }
 
     /** A treasure with the block it was read from, before its contents are known */
@@ -99,6 +99,22 @@ final class ThorItems {
         }
     }
 
+    static boolean sells(String name) { return name.contains("Merchant") || name.startsWith("Twin Maiden"); }
+
+    /** Named characters who talk; one entry for a name at one spot. at: block to the people in it */
+    static void people(List<Item> to, Map<Integer, List<ThorFormats.Person>> at, Map<Integer, Integer> npcNames, Map<Integer, String> names, java.util.Set<String> bosses) {
+        if (names == null) return;
+        for (Map.Entry<Integer, List<ThorFormats.Person>> block : at.entrySet()) for (ThorFormats.Person c : block.getValue()) {
+            Integer n = npcNames.get(c.npc);
+            String name = n == null ? null : names.get(n);
+            if (name == null || bosses.contains(name)) continue;
+            ThorData.Place p = ThorData.place(block.getKey(), c.x, c.y, c.z);
+            boolean twice = false;
+            for (Item i : to) if (i.cat == PERSON && i.area == p.area && Math.abs(i.x - p.x) < 60 && Math.abs(i.z - p.z) < 60 && i.name.equals(name)) { twice = true; break; }
+            if (!twice) to.add(item(PERSON, c.npc, 0, p, p.x, p.z, name));
+        }
+    }
+
     /** A boss where its character stands; at: block to characters found there */
     static void bosses(List<Item> to, Map<Integer, Map<Integer, float[]>> at, Map<Integer, String> names) {
         java.util.HashSet<Integer> done = new java.util.HashSet<>();
@@ -156,14 +172,15 @@ final class ThorItems {
     static final class Search { long scanned; int regions, names, tables; boolean late; }
     /** The tables wanted; each null until found */
     static final class Tables {
-        Map<Integer, ThorFormats.Lot> lots; List<ThorFormats.Point> graces, marks; List<ThorFormats.Conv> convs;
-        boolean all() { return lots != null && graces != null && marks != null && convs != null; }
+        Map<Integer, ThorFormats.Lot> lots; List<ThorFormats.Point> graces, marks; List<ThorFormats.Conv> convs; Map<Integer, Integer> npcs;
+        boolean all() { return lots != null && graces != null && marks != null && convs != null && npcs != null; }
         /** Takes the table of this type at b[h] if it is one wanted; false when there is no table there */
         private boolean take(String type, byte[] b, int h, List<Found> found) {
             try {
                 if (type.equals(ThorFormats.LOTS)) { Map<Integer, ThorFormats.Lot> t = ThorFormats.lots(b, h); if (lots == null && knows(t, found)) lots = t; }
                 else if (type.equals(ThorFormats.GRACES)) { List<ThorFormats.Point> t = ThorFormats.graces(b, h); if (graces == null && !t.isEmpty()) graces = t; }
                 else if (type.equals(ThorFormats.POINTS)) { List<ThorFormats.Point> t = ThorFormats.marks(b, h); if (marks == null && !t.isEmpty()) marks = t; }
+                else if (type.equals(ThorFormats.NPCS)) { Map<Integer, Integer> t = ThorFormats.npcNames(b, h); if (npcs == null && !t.isEmpty()) npcs = t; }
                 else { List<ThorFormats.Conv> t = ThorFormats.convs(b, h); if (convs == null) convs = t; }
                 return true;
             } catch (IOException e) { return false; }   // a number that only looked like one
@@ -187,7 +204,7 @@ final class ThorItems {
             }
         }
         how.regions = parts.size();
-        String[] types = {ThorFormats.LOTS, ThorFormats.GRACES, ThorFormats.POINTS, ThorFormats.CONVS};
+        String[] types = {ThorFormats.LOTS, ThorFormats.GRACES, ThorFormats.POINTS, ThorFormats.CONVS, ThorFormats.NPCS};
         byte[] key = "_PARAM_ST".getBytes("US-ASCII");
         Tables out = new Tables();
         int chunk = 1 << 20, keep = 8 << 20;   // a table ends with its name: the header lies before it

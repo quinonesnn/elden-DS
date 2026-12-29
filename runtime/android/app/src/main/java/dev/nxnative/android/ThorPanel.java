@@ -66,9 +66,9 @@ final class ThorPanel {
     String lootState = "";
     private ThorItems.Item chosenItem;
     private boolean lootOpen;
-    private static final int[] LOOT_COLORS = {0xFFFFD75E, 0xFFFF6B5E, 0xFF8FB0D9, 0xFF5FD3C4, 0xFFB9A1FF, 0xFF58A6FF, 0xFF8FD17A, 0xFFE6C35C, 0xFFD0342C, 0xFFE8DCC0};
+    private static final int[] LOOT_COLORS = {0xFFFFD75E, 0xFFFF6B5E, 0xFF8FB0D9, 0xFF5FD3C4, 0xFFB9A1FF, 0xFF58A6FF, 0xFF8FD17A, 0xFFE6C35C, 0xFFD0342C, 0xFFE8DCC0, 0xFF6FD6A8};
     /** All shown but the plain items, which are many */
-    private static final int SHOWN = 0x3BF;
+    private static final int SHOWN = 0x7BF;
     private String query = "";
     private static final int HP = 0xFFB23A32, FP = 0xFF3F72B8, ST = 0xFF4E9350, DEATH = 0xFFE7E7E7, GRACE = 0xFFE6C35C, MINE = 0xFF5FB3E8;
     static final int HOME = 0, MAP = 1, QUESTS = 2, SETTINGS = 3, NOTES = 4, STATS = 5;
@@ -688,10 +688,10 @@ final class ThorPanel {
         if (chosenItem != null) {
             boolean got = found(chosenItem), auto = flags != null && flags.contains(chosenItem.flag);
             int cat = chosenItem.cat;
-            String done = cat == ThorItems.GRACE ? "Lit" : cat == ThorItems.BOSS ? "Beaten" : cat == ThorItems.PLACE ? "Seen" : "Found";
+            String done = cat == ThorItems.PERSON ? "Met" : cat == ThorItems.GRACE ? "Lit" : cat == ThorItems.BOSS ? "Beaten" : cat == ThorItems.PLACE ? "Seen" : "Found";
             card(side + 16, end - 104, w - side - 150, end - 16, edge, c[1], false);
             write(chosenItem.name, side + 40, end - 62, 30, c[5], 0, false, w - 2 * side - (auto ? 260 : 440));
-            write(ThorItems.CATS[cat] + (got ? "  \u00B7  " + done : ""), side + 40, end - 30, 24, c[6], 0, false, w - 2 * side - 440);
+            write((cat == ThorItems.PERSON ? ThorItems.sells(chosenItem.name) ? "Merchant" : "NPC  \u00B7  may have moved on in a quest" : ThorItems.CATS[cat]) + (got ? "  \u00B7  " + done : ""), side + 40, end - 30, 24, c[6], 0, false, w - 2 * side - 440);
             if (!auto) button(w - side - 380, end - 94, w - side - 160, end - 26, got ? "Not " + done.toLowerCase(Locale.US) : done, null, LOOTMARK, 0, got);
         } else if (chosen != null) {
             card(side + 16, end - 104, w - side - 150, end - 16, edge, c[1], false);
@@ -706,9 +706,9 @@ final class ThorPanel {
     // ---- the item map: the treasures lying in the world ----
 
     boolean found(ThorItems.Item i) { return flags != null && i.flag > 0 && flags.contains(i.flag) || store.ticks.contains(i.key()); }
-    private boolean shows(int cat) { return (store.num("mapcats", SHOWN) >> cat & 1) != 0; }
+    private boolean shows(int cat) { return (store.num("mapcats2", SHOWN) >> cat & 1) != 0; }
     /** Found things may be hidden; a lit grace and a seen place stay, to be travelled by */
-    private boolean hidden(ThorItems.Item i) { return i.cat != ThorItems.GRACE && i.cat != ThorItems.PLACE && store.on("loothide", true) && found(i); }
+    private boolean hidden(ThorItems.Item i) { return i.cat != ThorItems.GRACE && i.cat != ThorItems.PLACE && i.cat != ThorItems.PERSON && store.on("loothide", true) && found(i); }
     /** On the map now: what a search matches, or else the categories ticked */
     private boolean listed(ThorItems.Item i) {
         if (!query.isEmpty()) return i.name.toLowerCase(Locale.US).contains(query);
@@ -741,11 +741,15 @@ final class ThorPanel {
             if (x < -40 || x > w + 40 || y < -40 || y > end + 40) continue;
             boolean got = found(i), big = i == chosenItem;
             if (i.cat == ThorItems.GRACE && got && piece(ThorHudArt.GRACE, x, y, big ? 70 : 46)) continue;
-            float r = big ? 18 : i.cat == ThorItems.BOSS ? 14 : i.cat == ThorItems.PLACE ? 8 : 11;
-            fill.setColor(0xFF000000); g.drawCircle(x, y, r + 3, fill); fill.setColor(got && i.cat != ThorItems.GRACE && i.cat != ThorItems.PLACE || !got && i.cat == ThorItems.GRACE ? 0xFF6A665E : LOOT_COLORS[i.cat]); g.drawCircle(x, y, r, fill);
-            if (i.cat == ThorItems.BOSS) { fill.setColor(0xFF000000); g.drawCircle(x, y, r * 0.4f, fill); }
+            int kind = kind(i);
+            // zoomed far out the pins would cover the map: items and places become dots then
+            boolean small = !big && zoom * u < 0.22f && query.isEmpty() && i.cat != ThorItems.GRACE && i.cat != ThorItems.BOSS;
+            if (small) { fill.setColor(0xFF000000); g.drawCircle(x, y, 8, fill); fill.setColor(got ? 0xFF6A665E : LOOT_COLORS[i.cat]); g.drawCircle(x, y, 5, fill); continue; }
+            float r = i.cat == ThorItems.BOSS ? 17 : i.cat == ThorItems.PLACE ? 12 : 15;
+            ThorMarks.draw(g, fill, kind, x, y, big ? r * 1.5f : r, LOOT_COLORS[i.cat], got);
         }
     }
+    private static int kind(ThorItems.Item i) { return i.cat == ThorItems.PERSON && ThorItems.sells(i.name) ? ThorMarks.MERCHANT : i.cat; }
 
     /** Each category with how much of it is done; a tap shows or hides it. Below them the search */
     private void filters() {
@@ -759,7 +763,7 @@ final class ThorPanel {
         for (int k = 0; k < n; k++) {
             float bl = l + 16 + k % 2 * (one + 16), bt = y + k / 2 * 78;
             button(bl, bt, bl + one, bt + 70, "    " + ThorItems.CATS[k] + "  " + got[k] + "/" + all[k], null, LOOTCAT, k, shows(k));
-            fill.setColor(LOOT_COLORS[k]); g.drawCircle(bl + 30, bt + 35, 12, fill);
+            ThorMarks.draw(g, fill, k, bl + 32, bt + 35, 19, LOOT_COLORS[k], k == ThorItems.GRACE);
         }
         y += rows * 78;
         button(l + 16, y, l + 16 + one, y + 70, "Search by name", null, LOOTFIND, 0, false);
@@ -1221,7 +1225,7 @@ final class ThorPanel {
             case ZOOM: zoomBy(a == 1 ? 1.5f : 1 / 1.5f); break;
             case FOLLOW: follow = !follow; break;
             case LOOT: lootOpen = !lootOpen; break;
-            case LOOTCAT: store.put("mapcats", store.num("mapcats", SHOWN) ^ 1 << a); chosenItem = null; break;
+            case LOOTCAT: store.put("mapcats2", store.num("mapcats2", SHOWN) ^ 1 << a); chosenItem = null; break;
             case LOOTFIND: lootOpen = false; type(3, -1, query); break;
             case LOOTCLEAR: query = ""; chosenItem = null; break;
             case LOOTHIDE: store.put("loothide", store.on("loothide", true) ? 0 : 1); break;
