@@ -253,7 +253,7 @@ final class ThorPanel {
     private static final int TAB = 1, OFF = 2, ACT = 3, EDIT = 4, SLOTS = 5, ADD = 6, PICK = 7, RENAME = 8, LEFT = 9, RIGHT = 10, DELETE = 11, DONE = 12, ZOOM = 13, FOLLOW = 14, PIN = 15,
             PICTURE = 16, UNPIN = 17, SIDE = 18, QUEST = 19, STEP = 20, REGION = 21, BOSS = 22, GFX = 23, FPS = 24, GEN = 25, THEME = 26, TOGGLE = 27, NOTE = 28, NOTENEW = 29, NOTEDEL = 30,
             KEY = 31, MAPAREA = 32, ORDER = 33, FITOFF = 34, REFIT = 35, CLEAR = 36, PAGE = 37, TEST = 38, OPTION = 39, DRIVER = 40, THREADS = 41, LIGHTER = 42, COOL = 43, COOLTEST = 44, BOX = 45, USEKEY = 46, ASK = 47,
-            LOOT = 48, LOOTCAT = 49, LOOTHIDE = 50, LOOTMARK = 51, LOOTFIND = 52, LOOTCLEAR = 53;
+            LOOT = 48, LOOTCAT = 49, LOOTHIDE = 50, LOOTMARK = 51, LOOTFIND = 52, LOOTCLEAR = 53, LEAD = 54, LEADSTOP = 55, LOOTSPOIL = 56;
     private static final String[] TOGGLES = {"notes", "large", "hidebosses", "slim", "hidemap", "gamebars", "slowpouch", "wheel"};
 
     void draw(Canvas canvas, long now) {
@@ -672,6 +672,7 @@ final class ThorPanel {
             fill.setColor(0xFF000000); g.drawCircle(x, y, r + 4, fill); fill.setColor(k); g.drawCircle(x, y, r, fill);
             if (p.kind == ThorStore.PIN_DEATH) { fill.setColor(0xFF000000); g.drawCircle(x, y, r * 0.45f, fill); }
         }
+        way(end);
         if (place != null && place.area == mapArea) arrow(sx(place.x), sy(place.z, end));
         g.restore();
         zone(side, SKY, w - side, end, 0, 0);
@@ -690,8 +691,17 @@ final class ThorPanel {
             int cat = chosenItem.cat;
             String done = cat == ThorItems.PERSON ? "Met" : cat == ThorItems.GRACE ? "Lit" : cat == ThorItems.BOSS ? "Beaten" : cat == ThorItems.PLACE ? "Seen" : "Found";
             card(side + 16, end - 104, w - side - 150, end - 16, edge, c[1], false);
-            write(chosenItem.name, side + 40, end - 62, 30, c[5], 0, false, w - 2 * side - (auto ? 260 : 440));
-            write((cat == ThorItems.PERSON ? ThorItems.sells(chosenItem.name) ? "Merchant" : "NPC  \u00B7  may have moved on in a quest" : ThorItems.CATS[cat]) + (got ? "  \u00B7  " + done : ""), side + 40, end - 30, 24, c[6], 0, false, w - 2 * side - 440);
+            write(title(chosenItem), side + 40, end - 62, 30, c[5], 0, false, w - 2 * side - (auto ? 440 : 620));
+            float right = auto ? w - side - 160 : w - side - 390;
+            boolean led = chosenItem.key().equals(store.get("lead", ""));
+            button(right - 170, end - 94, right, end - 26, led ? "Stop" : "Lead me", null, led ? LEADSTOP : LEAD, 0, led);
+            if (!chosenItem.wares.isEmpty()) {   // what a merchant sells, above the card
+                float wide = w - 2 * side - 220, tall = wrap("Sells: " + chosenItem.wares, side + 40, 0, 27, c[5], wide, false);
+                float top = end - 116 - tall - 24;
+                card(side + 16, top, w - side - 150, end - 112, edge, c[1], false);
+                wrap("Sells: " + chosenItem.wares, side + 40, top + 40, 27, c[5], wide, true);
+            }
+            write((cat == ThorItems.PERSON ? ThorItems.sells(chosenItem.name) ? "Merchant" : "NPC  \u00B7  may have moved on in a quest" : ThorItems.CATS[cat])  + (chosenItem.how == ThorItems.DROPPED ? "  \u00B7  dropped by an enemy" : "") + (got ? "  \u00B7  " + done : ""), side + 40, end - 30, 24, c[6], 0, false, w - 2 * side - 440);
             if (!auto) button(w - side - 380, end - 94, w - side - 160, end - 26, got ? "Not " + done.toLowerCase(Locale.US) : done, null, LOOTMARK, 0, got);
         } else if (chosen != null) {
             card(side + 16, end - 104, w - side - 150, end - 16, edge, c[1], false);
@@ -709,9 +719,13 @@ final class ThorPanel {
     private boolean shows(int cat) { return (store.num("mapcats2", SHOWN) >> cat & 1) != 0; }
     /** Found things may be hidden; a lit grace and a seen place stay, to be travelled by */
     private boolean hidden(ThorItems.Item i) { return i.cat != ThorItems.GRACE && i.cat != ThorItems.PLACE && i.cat != ThorItems.PERSON && store.on("loothide", true) && found(i); }
+    /** A boss not beaten keeps its name to itself when the player asked for that */
+    private boolean secret(ThorItems.Item i) { return i.cat == ThorItems.BOSS && store.on("hidebosses", false) && !found(i); }
+    private String title(ThorItems.Item i) { return secret(i) ? "A boss not yet beaten" : i.name; }
+    private boolean matches(ThorItems.Item i) { return !secret(i) && (i.name.toLowerCase(Locale.US).contains(query) || i.wares.toLowerCase(Locale.US).contains(query)); }
     /** On the map now: what a search matches, or else the categories ticked */
     private boolean listed(ThorItems.Item i) {
-        if (!query.isEmpty()) return i.name.toLowerCase(Locale.US).contains(query);
+        if (!query.isEmpty()) return matches(i);
         return shows(i.cat) && !hidden(i);
     }
 
@@ -727,6 +741,38 @@ final class ThorPanel {
             if ((w == 60 && i.area / 10000 == 12 ? 62 : w) != mapArea) return null;
             return new float[] {i.x + Float.parseFloat(s[1]), i.z + Float.parseFloat(s[2])};
         } catch (NumberFormatException e) { return null; }
+    }
+
+    /** The line from the player to the thing they asked to be led to, and how far it is. Gone once that is done with */
+    private void way(float end) {
+        String key = store.get("lead", "");
+        if (key.isEmpty()) return;
+        ThorItems.Item to = null;
+        for (ThorItems.Item i : items) if (i.key().equals(key)) { to = i; break; }
+        if (to == null) return;
+        if (to.cat != ThorItems.PLACE && to.cat != ThorItems.PERSON && found(to)) { store.put("lead", ""); return; }
+        float[] p = onMap(to);
+        String words;
+        if (p != null && place != null && place.area == mapArea) {
+            float x = sx(p[0]), y = sy(p[1], end);
+            stroke(sx(place.x), sy(place.z, end), x, y, 9, 0xFF000000); stroke(sx(place.x), sy(place.z, end), x, y, 4, 0xFFFFD75E);
+            fill.setColor(0xFFFFD75E); g.drawCircle(x, y, 26, fill);
+            ThorMarks.draw(g, fill, kind(to), x, y, 18, LOOT_COLORS[to.cat], false);
+            words = title(to) + "  \u00B7  " + commas((int) Math.hypot(p[0] - place.x, p[1] - place.z)) + " m";
+        } else {
+            int area = to.wa != 0 ? to.wa : to.area;
+            words = title(to) + "  \u00B7  on " + areaName(area) + (place != null && place.area > 62 ? ", leave this place to see the way" : "");
+        }
+        face(27, false);
+        float wide = Math.min(w - 260, text.measureText(words) + 44);
+        card(48, SKY + 84, 48 + wide, SKY + 140, edge, c[1], false);
+        write(words, 70, SKY + 122, 27, c[5], 0, false, wide - 40);
+    }
+    private void stroke(float x1, float y1, float x2, float y2, float thick, int color) {
+        float length = (float) Math.hypot(x2 - x1, y2 - y1);
+        if (length < 1) return;
+        g.save(); g.translate(x1, y1); g.rotate((float) Math.toDegrees(Math.atan2(y2 - y1, x2 - x1)));
+        fill.setColor(color); box.set(0, -thick / 2, length, thick / 2); g.drawRect(box, fill); g.restore();
     }
 
     /** Whether the list has this kind of thing and shows it, so the pin made at its discovery is not drawn over it */
@@ -758,7 +804,7 @@ final class ThorPanel {
         for (ThorItems.Item i : items) { all[i.cat]++; if (found(i)) got[i.cat]++; }
         float l = 48, wide = Math.min(840, w - 250), one = (wide - 48) / 2, y = SKY + 16;
         int rows = (n + 1) / 2;
-        card(l, y, l + wide, y + 24 + (rows + 2) * 78, edge, c[1], false);
+        card(l, y, l + wide, y + 24 + (rows + (query.isEmpty() ? 2 : 3)) * 78, edge, c[1], false);
         y += 16;
         for (int k = 0; k < n; k++) {
             float bl = l + 16 + k % 2 * (one + 16), bt = y + k / 2 * 78;
@@ -768,8 +814,10 @@ final class ThorPanel {
         y += rows * 78;
         button(l + 16, y, l + 16 + one, y + 70, "Search by name", null, LOOTFIND, 0, false);
         button(l + 32 + one, y, l + wide - 16, y + 70, "Hide found", null, LOOTHIDE, 0, store.on("loothide", true));
+        y += 78;
+        button(l + 16, y, l + wide - 16, y + 70, "Hide names of bosses not beaten", null, LOOTSPOIL, 0, store.on("hidebosses", false));
         if (!query.isEmpty()) {
-            int hits = 0; for (ThorItems.Item i : items) if (i.name.toLowerCase(Locale.US).contains(query)) hits++;
+            int hits = 0; for (ThorItems.Item i : items) if (matches(i)) hits++;
             button(l + 16, y + 78, l + wide - 16, y + 148, "Clear \"" + query + "\"  (" + hits + " matches)", null, LOOTCLEAR, 0, true);
         }
     }
@@ -778,7 +826,7 @@ final class ThorPanel {
     private void seek() {
         ThorItems.Item best = null; float[] at = null; double least = Double.MAX_VALUE; int area = mapArea;
         for (ThorItems.Item i : items) {
-            if (!i.name.toLowerCase(Locale.US).contains(query)) continue;
+            if (!matches(i)) continue;
             float[] p = onMap(i); int a = mapArea; double d;
             if (p != null) d = Math.hypot(p[0] - mapX, p[1] - mapZ);
             else { a = i.wa != 0 ? i.wa : i.area; p = i.wa != 0 ? new float[] {i.wx, i.wz} : new float[] {i.x, i.z}; d = 1e9; }
@@ -1228,6 +1276,9 @@ final class ThorPanel {
             case LOOTCAT: store.put("mapcats2", store.num("mapcats2", SHOWN) ^ 1 << a); chosenItem = null; break;
             case LOOTFIND: lootOpen = false; type(3, -1, query); break;
             case LOOTCLEAR: query = ""; chosenItem = null; break;
+            case LEAD: if (chosenItem != null) { store.put("lead", chosenItem.key()); follow = true; chosenItem = null; } break;
+            case LEADSTOP: store.put("lead", ""); break;
+            case LOOTSPOIL: store.put("hidebosses", store.on("hidebosses", false) ? 0 : 1); break;
             case LOOTHIDE: store.put("loothide", store.on("loothide", true) ? 0 : 1); break;
             case LOOTMARK: if (chosenItem != null) toggle(chosenItem.key()); break;
             case PIN: if (place != null) { store.pin(place.area, ThorStore.PIN_MINE, place.x, place.z, "My pin " + (store.area(place.area).pins.size() + 1)); follow = true; } break;

@@ -45,6 +45,23 @@ public class ThorItemsTest {
         for (int i = 0; i < type.length(); i++) b.put(name + i, (byte) type.charAt(i));
         return b.array();
     }
+    static Map<Integer, Map<Integer, String>> names(int good, String a, int weapon, String b) {
+        Map<Integer, String> g = new HashMap<>(), w = new HashMap<>(); g.put(good, a); w.put(weapon, b);
+        Map<Integer, Map<Integer, String>> out = new HashMap<>(); out.put(ThorFormats.GOODS, g); out.put(ThorFormats.WEAPON, w); return out;
+    }
+    static Map<Integer, ThorFormats.Ware> shopRows() throws IOException {
+        int data = 0x40 + 48, name = data + 2 * 0x34;
+        ByteBuffer b = le(name + 48);
+        b.putShort(0x0A, (short) 2); b.put(0x2D, (byte) 0x85); b.putLong(0x10, name);
+        for (int i = 0; i < 2; i++) { b.putInt(0x40 + 24 * i, 100000 + i); b.putLong(0x48 + 24 * i, data + 0x34 * i); }
+        b.putInt(data, 10010); b.put(data + 0x17, (byte) 3); b.putInt(data + 0x34, 1000000); b.put(data + 0x34 + 0x17, (byte) 0);
+        for (int i = 0; i < ThorFormats.SHOPS.length(); i++) b.put(name + i, (byte) ThorFormats.SHOPS.charAt(i));
+        try (RandomAccessFile f = new RandomAccessFile(new File(dirs, "shop"), "rw")) { f.setLength(0x2000); f.seek(0x1100); f.write(b.array()); }
+        try (PrintWriter w = new PrintWriter(new File(dirs, "shopmaps"))) { w.println("00001000-00002000 rw-p 00000000 00:00 0"); }
+        check(ThorItems.tables(new File(dirs, "shopmaps").getPath(), new File(dirs, "shop").getPath(), null, 4096, new ArrayList<ThorItems.Found>(), System.currentTimeMillis() + 60000, new ThorItems.Search(), new ThorData.Log() { public void line(String s) {} }).shops != null, "the shop table found by its shorter name");
+        return ThorFormats.wares(b.array(), 0);
+    }
+    static File dirs;
     static byte[] conv() {   // block m10_00 at (4, 6) is world tile (40, 30) at (100, 200)
         byte[] out = table2(ThorFormats.CONVS, 0x30, 1, new int[0], new float[] {0, 0}, new int[] {0, 0, 0});
         ByteBuffer b = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN);
@@ -75,7 +92,7 @@ public class ThorItemsTest {
         check(lots.size() == 2 && lots.get(5000).flag == 1042367000, "lots and pickup flags from a table");
 
         // found in a "memory" file, at an offset, as in the game
-        File dir = new File(args[0]); File mem = new File(dir, "mem"), maps = new File(dir, "maps");
+        File dir = new File(args[0]); dirs = dir; File mem = new File(dir, "mem"), maps = new File(dir, "maps");
         try (RandomAccessFile f = new RandomAccessFile(mem, "rw")) { f.setLength(0x20000); f.seek(0x3000); f.write(table); }
         try (PrintWriter w = new PrintWriter(maps)) { w.println("00001000-00020000 rw-p 00000000 00:00 0"); }
         ThorData.Log quiet = new ThorData.Log() { public void line(String s) {} };
@@ -111,16 +128,27 @@ public class ThorItemsTest {
         ThorItems.bosses(more, at, bossNames);
         check(more.get(2).cat == ThorItems.BOSS && more.get(2).key().equals("boss\t1042360800"), "a boss shares its tick with the list of bosses");
         // characters who talk, named through their kind
-        byte[] npcs = table2(ThorFormats.NPCS, 0x2E0, 523000000, new int[] {0x0C, 903}, new float[] {0, 0}, new int[] {0, 0, 0});
+        byte[] npcs = table2(ThorFormats.NPCS, 0x2E0, 523000000, new int[] {0x0C, 903, 0x30, 7000}, new float[] {0, 0}, new int[] {0, 0, 0});
         try (RandomAccessFile f = new RandomAccessFile(mem, "rw")) { f.seek(0xB000); f.write(npcs); }
-        Map<Integer, Integer> kinds = ThorItems.tables(maps.getPath(), mem.getPath(), null, 4096, found, later, new ThorItems.Search(), quiet).npcs;
-        check(kinds != null && kinds.get(523000000) == 903, "character names' numbers");
+        Map<Integer, ThorFormats.Npc> kinds = ThorItems.tables(maps.getPath(), mem.getPath(), null, 4096, found, later, new ThorItems.Search(), quiet).npcs;
+        check(kinds != null && kinds.get(523000000).name == 903 && kinds.get(523000000).drop == 7000, "a character's name number and drop");
         List<ThorFormats.Person> who = ThorFormats.people(msb());
         check(who.size() == 1 && who.get(0).npc == 523000000 && who.get(0).z == 30, "a character who talks, from an MSB");
         Map<Integer, List<ThorFormats.Person>> folk = new HashMap<>(); folk.put(block, who);
         Map<Integer, String> npcText = new HashMap<>(); npcText.put(903, "Merchant Kale");
-        List<ThorItems.Item> met = new ArrayList<>(); ThorItems.people(met, folk, kinds, npcText, new HashSet<String>());
+        List<ThorItems.Item> met = new ArrayList<>(); Map<Integer, ThorFormats.Ware> wares = shopRows();
+        byte[] esd = {5, (byte) 0x82, -96, -122, 1, 0, (byte) 0xA1, (byte) 0x82, -95, -122, 1, 0, (byte) 0xA1, 9};   // shop 100000 to 100001
+        List<int[]> opened = ThorFormats.shops(esd, wares.keySet());
+        check(opened.size() == 1 && opened.get(0)[0] == 100000 && opened.get(0)[1] == 100001, "a shop opened by a talk script");
+        Map<Integer, List<int[]>> talk = new HashMap<>(); talk.put(1000, opened);
+        ThorItems.people(met, folk, kinds, npcText, new HashSet<String>(), talk, wares, names(10010, "Golden Seed", 1000000, "Dagger"));
         check(met.size() == 1 && met.get(0).cat == ThorItems.PERSON && ThorItems.sells(met.get(0).name), "an NPC with a name, and a merchant");
+        check(met.get(0).wares.equals("Golden Seed, Dagger") && ThorItems.load(ThorItems.save(met)).get(0).wares.equals(met.get(0).wares), "what a merchant sells, kept");
+
+        Map<Integer, ThorFormats.Lot> enemy = ThorFormats.lots(param(new int[][] {{7000, 1000000, ThorFormats.WEAPON, 1042367100}}), 0);
+        List<ThorItems.Item> dropped = new ArrayList<>();
+        ThorItems.drops(dropped, folk, kinds, enemy, lots, names(10010, "Golden Seed", 1000000, "Dagger"));
+        check(dropped.size() == 1 && dropped.get(0).how == ThorItems.DROPPED && dropped.get(0).name.equals("Dagger") && dropped.get(0).key().equals("drop\t7000"), "a drop where its owner stands");
         check(ThorItems.load(ThorItems.save(more)).get(0).wx == more.get(0).wx, "world positions kept");
         Map<Integer, String> goods = new HashMap<>(), weapons = new HashMap<>();
         ThorFormats.texts(fmg(10010, "Golden Seed"), goods); ThorFormats.texts(fmg(1000000, "Dagger"), weapons);

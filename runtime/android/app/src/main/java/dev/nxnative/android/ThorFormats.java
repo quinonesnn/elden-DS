@@ -17,8 +17,12 @@ final class ThorFormats {
     static final class Point { int row, flag, block, text; float x, z; }
     /** How a block with a frame of its own lies in another's: a place of it, and the same place there */
     static final class Conv { int src, dst; float sx, sz, dx, dz; }
-    /** A character placed in a block who can be spoken to */
-    static final class Person { int npc; float x, y, z; }
+    /** A character placed in a block; talk is 0 for one with nothing to say */
+    static final class Person { int npc, talk; float x, y, z; }
+    /** A kind of character: its name's number, and the lots it drops from the enemies' table and from the map's */
+    static final class Npc { int name, drop, gift; }
+    /** A shop's row: what is sold, and the flag counting how much of it is gone (0: no end of it) */
+    static final class Ware { int item, kind, flag; }
     static final class Lot { final int[] item = new int[8], kind = new int[8]; int flag; }
     static final int GOODS = 1, WEAPON = 2, ARMOR = 3, TALISMAN = 4, ASH = 5, CUSTOM = 6;
 
@@ -81,7 +85,7 @@ final class ThorFormats {
         return out;
     }
 
-    /** The characters of a block that have something to say (a talk script). Where one is placed at more than one point of a quest, each place is listed */
+    /** The characters of a block. Where one is placed at more than one point of a quest, each place is listed */
     static List<Person> people(byte[] b) throws IOException {
         List<Person> out = new ArrayList<>();
         for (long p : list(b, "PARTS_PARAM_ST")) {
@@ -89,8 +93,8 @@ final class ThorFormats {
             long data = i64(b, p + 0x68);
             if (data <= 0) continue;
             int npc = i32(b, p + data + 0x0C), talk = i32(b, p + data + 0x10);
-            if (npc <= 0 || talk <= 0) continue;
-            Person c = new Person(); c.npc = npc; c.x = f32(b, p + 0x20); c.y = f32(b, p + 0x24); c.z = f32(b, p + 0x28);
+            if (npc <= 0) continue;
+            Person c = new Person(); c.npc = npc; c.talk = Math.max(0, talk); c.x = f32(b, p + 0x20); c.y = f32(b, p + 0x24); c.z = f32(b, p + 0x28);
             out.add(c);
         }
         return out;
@@ -98,12 +102,40 @@ final class ThorFormats {
 
     // ---- PARAM: the item lot table ----
 
-    static final String LOTS = "ITEMLOT_PARAM_ST", GRACES = "BONFIRE_WARP_PARAM_ST", POINTS = "WORLD_MAP_POINT_PARAM_ST", CONVS = "WORLD_MAP_LEGACY_CONV_PARAM_ST", NPCS = "NPC_PARAM_ST";
+    static final String LOTS = "ITEMLOT_PARAM_ST", GRACES = "BONFIRE_WARP_PARAM_ST", POINTS = "WORLD_MAP_POINT_PARAM_ST", CONVS = "WORLD_MAP_LEGACY_CONV_PARAM_ST", NPCS = "NPC_PARAM_ST", SHOPS = "SHOP_LINEUP_PARAM";
 
-    /** Each kind of character's name number, where it has one */
-    static Map<Integer, Integer> npcNames(byte[] b, int from) throws IOException {
-        Map<Integer, Integer> out = new HashMap<>();
-        for (Map.Entry<Integer, Integer> e : rows(b, from, NPCS, 0x10).entrySet()) { int n = i32(b, e.getValue() + 0x0C); if (n > 0) out.put(e.getKey(), n); }
+    static Map<Integer, Npc> npcs(byte[] b, int from) throws IOException {
+        Map<Integer, Npc> out = new HashMap<>();
+        for (Map.Entry<Integer, Integer> e : rows(b, from, NPCS, 0x38).entrySet()) {
+            int d = e.getValue();
+            Npc n = new Npc(); n.name = i32(b, d + 0x0C); n.drop = i32(b, d + 0x30); n.gift = i32(b, d + 0x34);
+            out.put(e.getKey(), n);
+        }
+        return out;
+    }
+
+    static Map<Integer, Ware> wares(byte[] b, int from) throws IOException {
+        int[] kinds = {WEAPON, ARMOR, TALISMAN, GOODS, ASH};   // the shop's own numbering
+        Map<Integer, Ware> out = new java.util.TreeMap<>();
+        for (Map.Entry<Integer, Integer> e : rows(b, from, SHOPS, 0x34).entrySet()) {
+            int d = e.getValue(), kind = b[d + 0x17] & 255, item = i32(b, d);
+            if (kind >= kinds.length || item <= 0) continue;
+            Ware w = new Ware(); w.item = item; w.kind = kinds[kind]; w.flag = Math.max(0, i32(b, d + 0x0C)); out.put(e.getKey(), w);
+        }
+        return out;
+    }
+
+    /**
+     * The shops a talk script opens, as {first row, last row}. Opening one takes two whole numbers, each a little program of its own: 0x82, the number, 0xA1. So two of
+     * those one after the other that are both rows of the shop table, in order and not far apart, are taken as a shop
+     */
+    static List<int[]> shops(byte[] esd, java.util.Set<Integer> rows) throws IOException {
+        List<int[]> out = new ArrayList<>();
+        for (int o = 0; o + 12 <= esd.length; o++) {
+            if ((esd[o] & 255) != 0x82 || (esd[o + 5] & 255) != 0xA1 || (esd[o + 6] & 255) != 0x82 || (esd[o + 11] & 255) != 0xA1) continue;
+            int a = i32(esd, o + 1), z = i32(esd, o + 7);
+            if (z >= a && z - a < 1000 && rows.contains(a) && rows.contains(z)) out.add(new int[] {a, z});
+        }
         return out;
     }
 

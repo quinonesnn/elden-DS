@@ -18,11 +18,14 @@ final class ThorItems {
     static final int UPGRADE = 0, WEAPONS = 1, ARMORS = 2, TALISMANS = 3, ASHES = 4, SPELLS = 5, OTHER = 6, GRACE = 7, BOSS = 8, PLACE = 9, PERSON = 10;
 
     /** area as in ThorData.Place; x, z in that area's metres */
+    static final int LIES = 0, DROPPED = 1;
     static final class Item {
         /** lot: the number of what it was read from; wa, wx, wz: the same spot on the world's map, wa 0 when the game gives none */
         int lot, flag, area, cat, wa; float x, z, wx, wz; String name;
+        /** how: LIES or DROPPED. wares: what a merchant sells, or "" */
+        int how; String wares = "";
         /** What a tick by hand is kept under. A boss's is the one the list of bosses uses */
-        String key() { return cat == BOSS ? "boss\t" + flag : cat == GRACE || cat == PLACE ? "mark\t" + cat + ":" + lot : cat == PERSON ? "npc\t" + area + ":" + name : "loot\t" + lot; }
+        String key() { return cat == BOSS ? "boss\t" + flag : cat == GRACE || cat == PLACE ? "mark\t" + cat + ":" + lot : cat == PERSON ? "npc\t" + area + ":" + name : how == DROPPED ? "drop\t" + lot : "loot\t" + lot; }
     }
 
     /** A treasure with the block it was read from, before its contents are known */
@@ -58,29 +61,69 @@ final class ThorItems {
         HashMap<Integer, Boolean> seen = new HashMap<>();
         for (Found f : found) {
             if (seen.put(f.t.lot, true) != null) continue;   // the same treasure in another version of the block
-            ThorFormats.Lot first = lots.get(f.t.lot);
-            if (first == null) continue;
-            StringBuilder all = new StringBuilder();
-            int cat = OTHER;
-            for (int row = f.t.lot; row < f.t.lot + 8 && lots.containsKey(row); row++) {
-                ThorFormats.Lot l = lots.get(row);
-                for (int i = 0; i < 8; i++) {
-                    int id = l.item[i], kind = l.kind[i];
-                    if (id <= 0 || kind < ThorFormats.GOODS || kind > ThorFormats.CUSTOM) continue;
-                    Map<Integer, String> of = names.get(kind);
-                    // weapons carry their upgrade and affinity in the last digits
-                    String s = of == null ? null : kind == ThorFormats.WEAPON && !of.containsKey(id) ? of.get(id / 10000 * 10000) : of.get(id);
-                    if (s == null) s = "Unnamed item " + id;
-                    int c = category(kind, id, s);
-                    if (all.length() == 0) cat = c; else { if (all.indexOf(s) >= 0) continue; all.append(", "); if (c < cat) cat = c; }
-                    all.append(s);
-                }
-            }
-            if (all.length() == 0) continue;
-            Item it = new Item(); it.lot = f.t.lot; it.flag = first.flag; it.area = f.area; it.x = f.x; it.z = f.z; it.cat = cat; it.name = all.toString();
+            Item it = contents(f.t.lot, lots, names, false);
+            if (it == null) continue;
+            it.area = f.area; it.x = f.x; it.z = f.z;
             out.add(it);
         }
         return out;
+    }
+
+    /** What a lot gives, going on in the rows that follow it, with its flag; null when nothing. once: only what the game gives a single time (rows with a flag) */
+    private static Item contents(int lot, Map<Integer, ThorFormats.Lot> lots, Map<Integer, Map<Integer, String>> names, boolean once) {
+        StringBuilder all = new StringBuilder();
+        int cat = OTHER, flag = 0;
+        for (int row = lot; row < lot + 8 && lots.containsKey(row); row++) {
+            ThorFormats.Lot l = lots.get(row);
+            if (once && l.flag <= 0) continue;
+            for (int i = 0; i < 8; i++) {
+                int id = l.item[i], kind = l.kind[i];
+                if (id <= 0 || kind < ThorFormats.GOODS || kind > ThorFormats.CUSTOM) continue;
+                String s = named(kind, id, names);
+                int c = category(kind, id, s);
+                if (all.length() == 0) { cat = c; flag = l.flag; } else { if (all.indexOf(s) >= 0) continue; all.append(", "); if (c < cat) cat = c; }
+                all.append(s);
+            }
+        }
+        if (all.length() == 0) return null;
+        Item it = new Item(); it.lot = lot; it.flag = flag; it.cat = cat; it.name = all.toString();
+        return it;
+    }
+
+    private static String named(int kind, int id, Map<Integer, Map<Integer, String>> names) {
+        Map<Integer, String> of = names.get(kind);
+        // weapons carry their upgrade and affinity in the last digits
+        String s = of == null ? null : kind == ThorFormats.WEAPON && !of.containsKey(id) ? of.get(id / 10000 * 10000) : of.get(id);
+        return s == null ? "Unnamed item " + id : s;
+    }
+
+    /** What enemies drop a single time, where the enemy that has it stands. Drops that come again and again are left out: there are thousands */
+    static void drops(List<Item> to, Map<Integer, List<ThorFormats.Person>> at, Map<Integer, ThorFormats.Npc> npcs, Map<Integer, ThorFormats.Lot> enemy,
+            Map<Integer, ThorFormats.Lot> map, Map<Integer, Map<Integer, String>> names) {
+        java.util.HashSet<Integer> had = new java.util.HashSet<>();   // by flag: one drop, however often its owner is placed
+        for (Item i : to) if (i.cat <= OTHER && i.flag > 0) had.add(i.flag);
+        for (Map.Entry<Integer, List<ThorFormats.Person>> block : at.entrySet()) for (ThorFormats.Person c : block.getValue()) {
+            ThorFormats.Npc n = npcs.get(c.npc);
+            if (n == null) continue;
+            for (int k = 0; k < 2; k++) {
+                int lot = k == 0 ? n.drop : n.gift;
+                Map<Integer, ThorFormats.Lot> table = k == 0 ? enemy : map;
+                if (lot <= 0 || table == null) continue;
+                Item it = contents(lot, table, names, true);
+                if (it == null || !had.add(it.flag)) continue;
+                ThorData.Place p = ThorData.place(block.getKey(), c.x, c.y, c.z);
+                it.how = DROPPED; it.area = p.area; it.x = p.x; it.z = p.z; to.add(it);
+            }
+        }
+    }
+
+    /** What a merchant who talks by these scripts sells */
+    static String wares(List<int[]> shops, Map<Integer, ThorFormats.Ware> rows, Map<Integer, Map<Integer, String>> names) {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        if (shops != null) for (int[] s : shops) for (int r = s[0]; r <= s[1]; r++) { ThorFormats.Ware w = rows.get(r); if (w != null) out.add(named(w.kind, w.item, names)); }
+        StringBuilder b = new StringBuilder();
+        for (String s : out) b.append(b.length() == 0 ? "" : ", ").append(s);
+        return b.toString();
     }
 
     private static Item item(int cat, int id, int flag, ThorData.Place p, float x, float z, String name) {
@@ -101,17 +144,20 @@ final class ThorItems {
 
     static boolean sells(String name) { return name.contains("Merchant") || name.startsWith("Twin Maiden"); }
 
-    /** Named characters who talk; one entry for a name at one spot. at: block to the people in it */
-    static void people(List<Item> to, Map<Integer, List<ThorFormats.Person>> at, Map<Integer, Integer> npcNames, Map<Integer, String> names, java.util.Set<String> bosses) {
+    /** Named characters who talk; one entry for a name at one spot, with what they sell. talk: a script's number to the shops it opens */
+    static void people(List<Item> to, Map<Integer, List<ThorFormats.Person>> at, Map<Integer, ThorFormats.Npc> npcs, Map<Integer, String> names, java.util.Set<String> bosses,
+            Map<Integer, List<int[]>> talk, Map<Integer, ThorFormats.Ware> rows, Map<Integer, Map<Integer, String>> items) {
         if (names == null) return;
         for (Map.Entry<Integer, List<ThorFormats.Person>> block : at.entrySet()) for (ThorFormats.Person c : block.getValue()) {
-            Integer n = npcNames.get(c.npc);
-            String name = n == null ? null : names.get(n);
+            ThorFormats.Npc n = npcs.get(c.npc);
+            String name = c.talk <= 0 || n == null || n.name <= 0 ? null : names.get(n.name);
             if (name == null || bosses.contains(name)) continue;
             ThorData.Place p = ThorData.place(block.getKey(), c.x, c.y, c.z);
-            boolean twice = false;
-            for (Item i : to) if (i.cat == PERSON && i.area == p.area && Math.abs(i.x - p.x) < 60 && Math.abs(i.z - p.z) < 60 && i.name.equals(name)) { twice = true; break; }
-            if (!twice) to.add(item(PERSON, c.npc, 0, p, p.x, p.z, name));
+            String wares = rows == null ? "" : wares(talk.get(c.talk), rows, items);
+            Item twice = null;
+            for (Item i : to) if (i.cat == PERSON && i.area == p.area && Math.abs(i.x - p.x) < 60 && Math.abs(i.z - p.z) < 60 && i.name.equals(name)) { twice = i; break; }
+            if (twice != null) { if (twice.wares.isEmpty()) twice.wares = wares; continue; }
+            Item it = item(PERSON, c.npc, 0, p, p.x, p.z, name); it.wares = wares; to.add(it);
         }
     }
 
@@ -150,16 +196,18 @@ final class ThorItems {
 
     static List<String> save(List<Item> items) {
         List<String> out = new ArrayList<>();
-        for (Item i : items) out.add(i.lot + "\t" + i.flag + "\t" + i.area + "\t" + i.cat + "\t" + i.x + "\t" + i.z + "\t" + i.wa + "\t" + i.wx + "\t" + i.wz + "\t" + i.name.replace('\t', ' '));
+        for (Item i : items) out.add(i.lot + "\t" + i.flag + "\t" + i.area + "\t" + i.cat + "\t" + i.x + "\t" + i.z + "\t" + i.wa + "\t" + i.wx + "\t" + i.wz + "\t" + i.how + "\t"
+                + i.name.replace('\t', ' ') + "\t" + i.wares.replace('\t', ' '));
         return out;
     }
     static List<Item> load(List<String> lines) {
         List<Item> out = new ArrayList<>();
         for (String l : lines) {
-            String[] p = l.split("\t", 10);
+            String[] p = l.split("\t", -1);
             try {
                 Item i = new Item(); i.lot = Integer.parseInt(p[0]); i.flag = Integer.parseInt(p[1]); i.area = Integer.parseInt(p[2]); i.cat = Integer.parseInt(p[3]);
-                i.x = Float.parseFloat(p[4]); i.z = Float.parseFloat(p[5]); i.wa = Integer.parseInt(p[6]); i.wx = Float.parseFloat(p[7]); i.wz = Float.parseFloat(p[8]); i.name = p[9];
+                i.x = Float.parseFloat(p[4]); i.z = Float.parseFloat(p[5]); i.wa = Integer.parseInt(p[6]); i.wx = Float.parseFloat(p[7]); i.wz = Float.parseFloat(p[8]);
+                i.how = Integer.parseInt(p[9]); i.name = p[10]; i.wares = p[11];
                 if (i.cat >= 0 && i.cat < CATS.length) out.add(i);
             } catch (RuntimeException e) { /* a line cut short */ }
         }
@@ -172,15 +220,16 @@ final class ThorItems {
     static final class Search { long scanned; int regions, names, tables; boolean late; }
     /** The tables wanted; each null until found */
     static final class Tables {
-        Map<Integer, ThorFormats.Lot> lots; List<ThorFormats.Point> graces, marks; List<ThorFormats.Conv> convs; Map<Integer, Integer> npcs;
-        boolean all() { return lots != null && graces != null && marks != null && convs != null && npcs != null; }
+        Map<Integer, ThorFormats.Lot> lots; List<ThorFormats.Point> graces, marks; List<ThorFormats.Conv> convs; Map<Integer, ThorFormats.Npc> npcs; Map<Integer, ThorFormats.Lot> enemy; Map<Integer, ThorFormats.Ware> shops;
+        boolean all() { return lots != null && graces != null && marks != null && convs != null && npcs != null && enemy != null && shops != null; }
         /** Takes the table of this type at b[h] if it is one wanted; false when there is no table there */
         private boolean take(String type, byte[] b, int h, List<Found> found) {
             try {
-                if (type.equals(ThorFormats.LOTS)) { Map<Integer, ThorFormats.Lot> t = ThorFormats.lots(b, h); if (lots == null && knows(t, found)) lots = t; }
+                if (type.equals(ThorFormats.LOTS)) { Map<Integer, ThorFormats.Lot> t = ThorFormats.lots(b, h); if (knows(t, found)) { if (lots == null) lots = t; } else if (enemy == null || t.size() > enemy.size()) enemy = t; }
                 else if (type.equals(ThorFormats.GRACES)) { List<ThorFormats.Point> t = ThorFormats.graces(b, h); if (graces == null && !t.isEmpty()) graces = t; }
                 else if (type.equals(ThorFormats.POINTS)) { List<ThorFormats.Point> t = ThorFormats.marks(b, h); if (marks == null && !t.isEmpty()) marks = t; }
-                else if (type.equals(ThorFormats.NPCS)) { Map<Integer, Integer> t = ThorFormats.npcNames(b, h); if (npcs == null && !t.isEmpty()) npcs = t; }
+                else if (type.equals(ThorFormats.NPCS)) { Map<Integer, ThorFormats.Npc> t = ThorFormats.npcs(b, h); if (npcs == null && !t.isEmpty()) npcs = t; }
+                else if (type.equals(ThorFormats.SHOPS)) { Map<Integer, ThorFormats.Ware> t = ThorFormats.wares(b, h); if (shops == null && !t.isEmpty()) shops = t; }
                 else { List<ThorFormats.Conv> t = ThorFormats.convs(b, h); if (convs == null) convs = t; }
                 return true;
             } catch (IOException e) { return false; }   // a number that only looked like one
@@ -204,8 +253,8 @@ final class ThorItems {
             }
         }
         how.regions = parts.size();
-        String[] types = {ThorFormats.LOTS, ThorFormats.GRACES, ThorFormats.POINTS, ThorFormats.CONVS, ThorFormats.NPCS};
-        byte[] key = "_PARAM_ST".getBytes("US-ASCII");
+        String[] types = {ThorFormats.LOTS, ThorFormats.GRACES, ThorFormats.POINTS, ThorFormats.CONVS, ThorFormats.NPCS, ThorFormats.SHOPS};
+        byte[] key = "_PARAM".getBytes("US-ASCII");
         Tables out = new Tables();
         int chunk = 1 << 20, keep = 8 << 20;   // a table ends with its name: the header lies before it
         byte[] b = new byte[keep + chunk], there = new byte[chunk / page * 8];
@@ -239,8 +288,8 @@ final class ThorItems {
                             int k = 0; while (k < key.length && b[i + k] == key[k]) k++;
                             if (k < key.length) continue;
                             for (String type : types) {
-                                int start = i + key.length - type.length();   // where the whole name would begin
-                                if (start < 0 || !is(b, start, type)) continue;
+                                int start = i - type.indexOf("_PARAM");   // where the whole name would begin
+                                if (start < 0 || start + type.length() > end || !is(b, start, type)) continue;
                                 how.names++;
                                 for (int h = start - 0x40 & ~3; h >= 0; h -= 4) {
                                     if (b[h + 0x10] != (byte) (start - h) || ThorFormats.i64(b, h + 0x10) != start - h) continue;
@@ -266,8 +315,8 @@ final class ThorItems {
         return n * 2 > found.size();
     }
 
-    /** Reads the map files and texts out of the game package, its update and add-ons; a later one's file replaces an earlier one's */
-    static void files(File game, Map<String, Object[]> msbs, Map<String, Object[]> texts) throws IOException {
+    /** Reads the map files, texts and talk scripts out of the game package, its update and add-ons; a later one's file replaces an earlier one's */
+    static void files(File game, Map<String, Object[]> msbs, Map<String, Object[]> texts, Map<String, Object[]> talks) throws IOException {
         String s = game.getPath(); int cut = s.indexOf(".nup:"); if (cut > 0) game = new File(s.substring(0, cut + 4));
         List<File> files = new ArrayList<>(); files.add(game);
         for (Nup n : Nup.companions(game)) files.add(n.file);
@@ -275,14 +324,15 @@ final class ThorItems {
             Nup n = Nup.open(f);
             for (Nup.Pkg p : n.packages) {
                 Nup.Node romfs = n.lookup(p, "romfs");
-                if (romfs != null) walk(n, romfs, "", 0, msbs, texts);
+                if (romfs != null) walk(n, romfs, "", 0, msbs, texts, talks);
             }
         }
     }
-    private static void walk(Nup n, Nup.Node dir, String path, int depth, Map<String, Object[]> msbs, Map<String, Object[]> texts) throws IOException {
+    private static void walk(Nup n, Nup.Node dir, String path, int depth, Map<String, Object[]> msbs, Map<String, Object[]> texts, Map<String, Object[]> talks) throws IOException {
         for (Nup.Node c : n.children(dir)) {
             String at = (path + c.name).toLowerCase(Locale.ROOT);
-            if (c.dir) { if (depth < 7) walk(n, c, at + "/", depth + 1, msbs, texts); }
+            if (c.dir) { if (depth < 7) walk(n, c, at + "/", depth + 1, msbs, texts, talks); }
+            else if (at.contains(".talkesdbnd")) talks.put(at, new Object[] {n, c});
             else if (block(c.name) != 0) msbs.put(c.name.toLowerCase(Locale.ROOT), new Object[] {n, c});
             else if (at.startsWith("msg/engus/") && c.name.startsWith("item") && c.name.contains(".msgbnd")) texts.put(at, new Object[] {n, c});
         }
