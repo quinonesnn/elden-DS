@@ -697,12 +697,7 @@ final class ThorPanel {
             float right = auto ? w - side - 160 : w - side - 390;
             boolean led = store.lead != null && chosenItem.key().equals(store.get("leaditem", ""));
             button(right - 170, end - 94, right, end - 26, led ? "Stop" : "Lead me", null, led ? LEADOFF : LEAD, led ? 0 : 1 << 24, led);
-            if (!chosenItem.wares.isEmpty()) {   // what a merchant sells, above the card
-                float wide = w - 2 * side - 220, tall = wrap("Sells: " + chosenItem.wares, side + 40, 0, 27, c[5], wide, false);
-                float top = end - 116 - tall - 24;
-                card(side + 16, top, w - side - 150, end - 112, edge, c[1], false);
-                wrap("Sells: " + chosenItem.wares, side + 40, top + 40, 27, c[5], wide, true);
-            }
+            about(chosenItem, side, end);
             write((cat == ThorItems.PERSON ? ThorItems.sells(chosenItem.name) ? "Merchant" : "NPC  \u00B7  may have moved on in a quest" : ThorItems.CATS[cat])  + (chosenItem.how == ThorItems.DROPPED ? "  \u00B7  dropped by an enemy" : "") + (got ? "  \u00B7  " + done : ""), side + 40, end - 30, 24, c[6], 0, false, w - 2 * side - 440);
             if (!auto) button(w - side - 380, end - 94, w - side - 160, end - 26, got ? "Not " + done.toLowerCase(Locale.US) : done, null, LOOTMARK, 0, got);
         } else if (chosen != null) {
@@ -786,9 +781,61 @@ final class ThorPanel {
         if (best == null) { say(place == null ? "Load your character first" : flags == null ? "Graces are not being tracked yet" : "No unlit grace found on this map", android.os.SystemClock.uptimeMillis()); return; }
         leadTo(best); mapArea = place.area; chosenItem = null; lootOpen = false;
     }
-    /** Whether the thing led to is well above or below, where both heights are of the same map block */
-    private String height() {
-        ThorItems.Item i = led();
+    private static String wind(double dx, double dz) { return WINDS[(int) Math.round(Math.atan2(dx, dz) / Math.PI * 4 + 8) % 8]; }
+    /** Where a thing is, in words: from the closest grace or named place, and from the player */
+    private String where(ThorItems.Item i) {
+        ThorItems.Item by = null; double near = 1500; float dx = 0, dz = 0; boolean inside = false;
+        // inside a dungeon its own graces say more than what is outside its door
+        for (int turn = i.area > 62 ? 0 : 1; turn < 2 && by == null; turn++) for (ThorItems.Item m : items) {
+            if (m == i || m.cat != ThorItems.GRACE && m.cat != ThorItems.PLACE || m.name.equals(i.name)) continue;
+            float x, z;
+            if (turn == 0) { if (m.area != i.area) continue; x = i.x - m.x; z = i.z - m.z; }
+            else {
+                int a = i.wa != 0 ? i.wa : i.area, b = m.wa != 0 ? m.wa : m.area;
+                if (a != b) continue;
+                x = (i.wa != 0 ? i.wx : i.x) - (m.wa != 0 ? m.wx : m.x); z = (i.wa != 0 ? i.wz : i.z) - (m.wa != 0 ? m.wz : m.z);
+            }
+            double d = Math.hypot(x, z);
+            if (d < near) { near = d; by = m; dx = x; dz = z; inside = turn == 0; }
+        }
+        StringBuilder s = new StringBuilder();
+        if (by != null) s.append(inside ? "Inside, " : "").append(near < 30 ? (inside ? "at " : "At ") : commas((int) Math.round(near / 10) * 10) + " m " + wind(dx, dz) + " of ").append(by.name);
+        if (place != null) {
+            float x, z;
+            if (place.area == i.area) { x = i.x - place.x; z = i.z - place.z; } else if (place.area == i.wa) { x = i.wx - place.x; z = i.wz - place.z; } else return s.toString();
+            double d = Math.hypot(x, z);
+            s.append(s.length() == 0 ? "" : "  \u00B7  ").append(d < 15 ? "right by you" : commas((int) Math.round(d / 10) * 10) + " m " + wind(x, z) + " of you").append(height(i));
+        }
+        return s.toString();
+    }
+    /** What the chosen thing looks like and where it is, and what a merchant sells, above its card */
+    private void about(ThorItems.Item i, float side, float end) {
+        String words = where(i), wares = i.wares.isEmpty() ? "" : "Sells: " + i.wares;
+        int first = i.cat <= ThorItems.OTHER ? number(i.pics, 0) : 0;
+        read = 0;
+        Bitmap one = mapPic(first);
+        String[] sold = i.cat == ThorItems.PERSON && !i.pics.isEmpty() ? i.pics.split(",") : new String[0];
+        float left = side + 40, right = w - side - 174, indent = one != null ? 128 : 0, wide = right - left - indent;
+        float told = words.isEmpty() ? 0 : wrap(words, left, 0, 29, c[5], wide, false);
+        float top1 = one != null ? Math.max(112, told) : told, row = sold.length > 0 && hud != null && hud.ready ? 84 : 0;
+        float list = wares.isEmpty() ? 0 : wrap(wares, left, 0, 27, c[5], right - left, false);
+        if (top1 + row + list == 0) return;
+        float top = end - 116 - (top1 + row + list) - 28;
+        card(side + 16, top, w - side - 150, end - 112, edge, c[1], false);
+        if (one != null) { box.set(left, top + 14, left + 112, top + 126); g.drawBitmap(one, null, box, image); }
+        if (!words.isEmpty()) wrap(words, left + indent, top + 42, 29, c[5], wide, true);
+        if (row > 0) {
+            float x = left;
+            for (int k = 0; k < sold.length && x + 76 <= right; k++) {
+                Bitmap b = mapPic(number(i.pics, k));
+                if (b == null) continue;
+                box.set(x, top + top1 + 18, x + 76, top + top1 + 94); g.drawBitmap(b, null, box, image); x += 80;
+            }
+        }
+        if (!wares.isEmpty()) wrap(wares, left, top + top1 + row + 42, 27, c[5], right - left, true);
+    }
+    /** Whether the thing is well above or below, where both heights are of the same map block */
+    private String height(ThorItems.Item i) {
         if (i == null || place == null || place.block != i.area) return "";
         float up = i.y - place.y;
         return !(Math.abs(up) >= 8) ? "" : (up > 0 ? ", above you" : ", below you");   // NaN: not known
@@ -797,7 +844,34 @@ final class ThorPanel {
     /** Whether the list has this kind of thing and shows it, so the pin made at its discovery is not drawn over it */
     private boolean covers(int cat) { if (!shows(cat)) return false; for (ThorItems.Item i : items) if (i.cat == cat) return true; return false; }
 
+    /** How far in the map must be for items to show as their pictures */
+    private static final float CLOSE = 0.9f;
+    private static int number(String list, int at) {
+        String[] s = list.split(",");
+        try { return at < s.length ? Integer.parseInt(s[at]) : 0; } catch (NumberFormatException e) { return 0; }
+    }
+    private final java.util.LinkedHashMap<Integer, Bitmap> mapPics = new java.util.LinkedHashMap<Integer, Bitmap>(64, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(java.util.Map.Entry<Integer, Bitmap> e) { return size() > 160; }
+    };
+    private int read;
+    /** The game's picture by its number, small; a few are read a frame, the rest on the next */
+    private Bitmap mapPic(int n) {
+        if (n <= 0 || hud == null || !hud.ready) return null;
+        if (mapPics.containsKey(n)) return mapPics.get(n);
+        if (read >= 4) { host.redraw(); return null; }
+        read++;
+        ThorHudArt.Pic p = hud.item(n);
+        Bitmap b = null;
+        if (p != null) {
+            Bitmap full = Bitmap.createBitmap(p.p, p.w, p.h, Bitmap.Config.ARGB_8888);
+            float k = Math.min(1, 112f / Math.max(p.w, p.h));
+            b = k < 1 ? Bitmap.createScaledBitmap(full, Math.max(1, Math.round(p.w * k)), Math.max(1, Math.round(p.h * k)), true) : full;
+        }
+        mapPics.put(n, b);
+        return b;
+    }
     private void loot(float end) {
+        read = 0;
         for (ThorItems.Item i : items) {
             if (i != chosenItem && !listed(i)) continue;
             float[] p = onMap(i);
@@ -811,6 +885,16 @@ final class ThorPanel {
             boolean small = !big && zoom * u < 0.22f && query.isEmpty() && i.cat != ThorItems.GRACE && i.cat != ThorItems.BOSS;
             if (small) { fill.setColor(0xFF000000); g.drawCircle(x, y, 8, fill); fill.setColor(got ? 0xFF6A665E : LOOT_COLORS[i.cat]); g.drawCircle(x, y, 5, fill); continue; }
             float r = i.cat == ThorItems.BOSS ? 17 : i.cat == ThorItems.PLACE ? 12 : 15;
+            if (zoom >= CLOSE && i.cat <= ThorItems.OTHER && !i.pics.isEmpty()) {   // near enough for the thing's own picture
+                Bitmap b = mapPic(number(i.pics, 0));
+                if (b != null) {
+                    float rim = big ? 44 : 31;
+                    fill.setColor(0xFF000000); g.drawCircle(x, y, rim + 3, fill); fill.setColor(got ? 0xFF6A665E : LOOT_COLORS[i.cat]); g.drawCircle(x, y, rim, fill);
+                    fill.setColor(0xFF1B1914); g.drawCircle(x, y, rim - 4, fill);
+                    box.set(x - rim + 2, y - rim + 2, x + rim - 2, y + rim - 2); g.drawBitmap(b, null, box, image);
+                    continue;
+                }
+            }
             ThorMarks.draw(g, fill, kind, x, y, big ? r * 1.5f : r, LOOT_COLORS[i.cat], got);
         }
     }
@@ -1411,8 +1495,8 @@ final class ThorPanel {
         if (l.block != 0 && place.block == l.block) return "You are in the right place";
         if (place.area != l.area) return "Not on the map you are on. Look at: " + areaName(l.area);
         double dx = l.x - place.x, dz = l.z - place.z, d = Math.hypot(dx, dz);
-        if (d < (l.rough ? 150 : 25)) return (l.rough ? "Around here somewhere" : "You are there") + height();
-        return (l.rough ? "About " : "") + commas((int) (l.rough ? Math.round(d / 50) * 50 : Math.round(d / 10) * 10)) + " m " + WINDS[(int) Math.round(Math.atan2(dx, dz) / Math.PI * 4 + 8) % 8] + (l.block != 0 ? ", then inside" : "") + height();
+        if (d < (l.rough ? 150 : 25)) return (l.rough ? "Around here somewhere" : "You are there") + height(led());
+        return (l.rough ? "About " : "") + commas((int) (l.rough ? Math.round(d / 50) * 50 : Math.round(d / 10) * 10)) + " m " + WINDS[(int) Math.round(Math.atan2(dx, dz) / Math.PI * 4 + 8) % 8] + (l.block != 0 ? ", then inside" : "") + height(led());
     }
     /** The way there: dots from the player, a ring where it is, an arrow at the edge while it is out of sight */
     private void guide(ThorStore.Lead l, float end) {

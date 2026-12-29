@@ -588,7 +588,7 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
     private final class Bars implements Runnable { final ThorHudArt h; Bars(ThorHudArt h) { this.h = h; } @Override public void run() { panel.hud = h; if ((panel.tab == ThorPanel.HOME || panel.tab == ThorPanel.SETTINGS) && !panel.dim) redraw(); } }
     /** The item map's list: from the file of an earlier run, else read once from the game package and the running game. Each step is shown and written to items-report.txt */
     private final class Loot implements Runnable, ThorData.Log {
-        private static final String FILE = "map-v5.tsv";
+        private static final String FILE = "map-v6.tsv";
         private final File game;
         private final long begun = SystemClock.uptimeMillis();
         private java.io.FileWriter report;
@@ -672,6 +672,9 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
                 ThorItems.drops(list, folk, t.npcs, t.enemy, t.lots, names);
             }
             if (t.convs != null) ThorItems.world(list, t.convs);
+            ThorItems.pictures(list, t.pictures);
+            int pictured = 0; for (ThorItems.Item i : list) if (!i.pics.isEmpty()) pictured++;
+            report("picture tables " + t.pictures.size() + " of " + ThorFormats.EQUIP.length + ", " + pictured + " entries with pictures");
             int[] count = new int[ThorItems.CATS.length]; for (ThorItems.Item i : list) count[i.cat]++;
             report("listed " + java.util.Arrays.toString(count) + " of " + java.util.Arrays.toString(ThorItems.CATS) + "; bosses known " + store.bossNames.size());
             if (list.isEmpty()) { say("Item map: the game's tables were not found"); return null; }

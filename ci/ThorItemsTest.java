@@ -61,6 +61,13 @@ public class ThorItemsTest {
         check(ThorItems.tables(new File(dirs, "shopmaps").getPath(), new File(dirs, "shop").getPath(), null, 4096, new ArrayList<ThorItems.Found>(), System.currentTimeMillis() + 60000, new ThorItems.Search(), new ThorData.Log() { public void line(String s) {} }).shops != null, "the shop table found by its shorter name");
         return ThorFormats.wares(b.array(), 0);
     }
+    static byte[] equip(String type, int size, int id, int at, int picture) {
+        int data = 0x40 + 24, name = data + size;
+        ByteBuffer b = le(name + 48);
+        b.putShort(0x0A, (short) 1); b.put(0x2D, (byte) 0x85); b.putLong(0x10, name); b.putInt(0x40, id); b.putLong(0x48, data); b.putShort(data + at, (short) picture);
+        for (int i = 0; i < type.length(); i++) b.put(name + i, (byte) type.charAt(i));
+        return b.array();
+    }
     static File dirs;
     static byte[] conv() {   // block m10_00 at (4, 6) is world tile (40, 30) at (100, 200)
         byte[] out = table2(ThorFormats.CONVS, 0x30, 1, new int[0], new float[] {0, 0}, new int[] {0, 0, 0});
@@ -150,6 +157,10 @@ public class ThorItemsTest {
         ThorItems.drops(dropped, folk, kinds, enemy, lots, names(10010, "Golden Seed", 1000000, "Dagger"));
         check(dropped.size() == 1 && dropped.get(0).how == ThorItems.DROPPED && dropped.get(0).name.equals("Dagger") && dropped.get(0).key().equals("drop\t7000"), "a drop where its owner stands");
         check(ThorItems.load(ThorItems.save(dropped)).get(0).y == dropped.get(0).y && !Float.isNaN(dropped.get(0).y), "its height, kept");
+        Map<Integer, Map<Integer, Integer>> pictures = new HashMap<>(); Map<Integer, Integer> blades = new HashMap<>(); blades.put(1000000, 77); pictures.put(ThorFormats.WEAPON, blades);
+        ThorItems.pictures(dropped, pictures);
+        check(ThorFormats.pictures(equip(ThorFormats.EQUIP[1], 0x298, 1000000, 0xBE, 77), 0, 1).get(1000000) == 77, "a picture number from the weapons' table");
+        check(dropped.get(0).pics.equals("77") && ThorItems.load(ThorItems.save(dropped)).get(0).pics.equals("77"), "a drop's picture number, kept");
         check(ThorItems.load(ThorItems.save(more)).get(0).wx == more.get(0).wx, "world positions kept");
         Map<Integer, String> goods = new HashMap<>(), weapons = new HashMap<>();
         ThorFormats.texts(fmg(10010, "Golden Seed"), goods); ThorFormats.texts(fmg(1000000, "Dagger"), weapons);

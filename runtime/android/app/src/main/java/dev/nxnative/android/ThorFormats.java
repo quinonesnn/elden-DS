@@ -158,6 +158,20 @@ final class ThorFormats {
         return out;
     }
 
+    /** The tables that say which picture an item has, in the order of the kinds GOODS to ASH, and where in a row the picture's number is */
+    static final String[] EQUIP = {"EQUIP_PARAM_GOODS_ST", "EQUIP_PARAM_WEAPON_ST", "EQUIP_PARAM_PROTECTOR_ST", "EQUIP_PARAM_ACCESSORY_ST", "EQUIP_PARAM_GEM_ST"};
+    private static final int[] PICTURE_AT = {0x30, 0xBE, 0xA6, 0x26, 0x04};
+
+    /** Each item's picture number, of one of those tables */
+    static Map<Integer, Integer> pictures(byte[] b, int from, int table) throws IOException {
+        Map<Integer, Integer> out = new HashMap<>();
+        for (Map.Entry<Integer, Integer> e : rows(b, from, EQUIP[table], PICTURE_AT[table] + 2).entrySet()) {
+            int n = i16(b, e.getValue() + PICTURE_AT[table]) & 0xFFFF;
+            if (n > 0) out.put(e.getKey(), n);
+        }
+        return out;
+    }
+
     static Map<Integer, Lot> lots(byte[] b, int from) throws IOException {
         Map<Integer, Lot> out = new HashMap<>();
         for (Map.Entry<Integer, Integer> e : rows(b, from, LOTS, 0x92).entrySet()) {
