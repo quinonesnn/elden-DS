@@ -159,6 +159,11 @@ public class ThorItemsTest {
         check(ThorItems.left("0:600:1", on) == 1 && ThorItems.left("0:701:1", on) == ThorItems.SOLD && ThorItems.left("400:600:1", on) == ThorItems.LOCKED
                 && ThorItems.left("500:0:-1", on) == ThorItems.ENDLESS && ThorItems.left("400:0:-1/0:701:1", on) == ThorItems.SOLD && ThorItems.left("0:700:3", on) == 2
                 && ThorItems.left("400:600:1", null) == ThorItems.ENDLESS, "stock by the game's flags: locked, sold out, how many left");
+        check(ThorItems.cost("0:600:1:200", on) == 200 && ThorItems.cost("400:0:-1:50/0:0:-1:80", on) == 80 && ThorItems.cost("0:701:1:300", on) == 300 && ThorItems.cost("0:0:-1", on) == ThorFormats.OWN,
+                "the price of what is on sale");
+        Map<Integer, ThorFormats.Ware> unpriced = new HashMap<>(); ThorFormats.Ware w = new ThorFormats.Ware(); w.kind = ThorFormats.GOODS; w.item = 5; unpriced.put(100000, w);
+        Map<Integer, Map<Integer, Integer>> own = new HashMap<>(); own.put(ThorFormats.GOODS, java.util.Collections.singletonMap(5, 40));
+        ThorItems.price(unpriced, own); check(w.price == 40, "a row without a price takes the item's");
         Map<Integer, List<int[]>> talk = new HashMap<>(); talk.put(1000, opened);
         ThorItems.people(met, folk, kinds, npcText, new HashSet<String>(), talk, wares, names(10010, "Golden Seed", 1000000, "Dagger"));
         check(met.size() == 1 && met.get(0).cat == ThorItems.PERSON && ThorItems.sells(met.get(0).name), "an NPC with a name, and a merchant");

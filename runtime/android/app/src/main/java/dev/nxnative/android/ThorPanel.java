@@ -882,9 +882,13 @@ final class ThorPanel {
         int k = at[ware];
         write(sold[k], mid, t + 160, 32, ware < open ? c[5] : c[6], 1, true, r - l - 190);
         write((ware + 1) + " / " + n, r - 20, t + 160, 24, c[6], 2, false, 0);
-        String state = left[k] == ThorItems.SOLD ? "Sold out" : left[k] == ThorItems.ENDLESS ? "" : left[k] + " left";
-        if (locked > 0) state += (state.isEmpty() ? "" : "  \u00B7  ") + locked + " more not on sale yet";
-        if (!state.isEmpty()) write(state, mid, t + 194, 24, left[k] == ThorItems.SOLD ? RED : c[6], 1, false, r - l - 40);
+        int price = ThorItems.cost(k < rows.length ? rows[k] : "", flags);
+        String state = left[k] == ThorItems.SOLD ? "Sold out" : price >= 0 ? commas(price) + " runes" : price == ThorFormats.TRADE ? "Traded, not for runes" : "";
+        if (left[k] > ThorItems.SOLD && left[k] != ThorItems.ENDLESS) state += (state.isEmpty() ? "" : "  \u00B7  ") + left[k] + " left";
+        // red as in the game's shop: sold out, or more than the runes in hand
+        boolean dear = left[k] == ThorItems.SOLD || status != null && status.runes >= 0 && price > status.runes;
+        if (!state.isEmpty()) write(state, mid, t + 194, 27, dear ? RED : c[5], 1, false, r - l - 40);
+        if (locked > 0) write("+" + locked + " not on sale yet", r - 20, t + 194, 20, c[6], 2, false, 200);
     }
     /** Whether the thing is well above or below, where both heights are of the same map block */
     private String height(ThorItems.Item i) {

@@ -154,7 +154,7 @@ final class ThorItems {
         if (shops != null) for (int[] s : shops) for (int r = s[0]; r <= s[1]; r++) {
             ThorFormats.Ware w = rows.get(r);
             if (w == null) continue;
-            String name = named(w.kind, w.item, names), row = w.release + ":" + w.flag + ":" + w.quantity, had = out.get(name);
+            String name = named(w.kind, w.item, names), row = w.release + ":" + w.flag + ":" + w.quantity + ":" + w.price, had = out.get(name);
             if (had == null) things.add(new int[] {w.kind, w.item});
             out.put(name, had == null ? row : had + "/" + row);
         }
@@ -164,6 +164,30 @@ final class ThorItems {
             b.append(e.getKey()); stock.append(e.getValue());
         }
         return b.toString();
+    }
+
+    /** A shop's row without a price of its own takes the item's */
+    static void price(Map<Integer, ThorFormats.Ware> shops, Map<Integer, Map<Integer, Integer>> own) {
+        for (ThorFormats.Ware w : shops.values()) {
+            Map<Integer, Integer> m = w.price == ThorFormats.OWN ? own.get(w.kind) : null;
+            Integer n = m == null ? null : m.get(w.item);
+            if (n != null) w.price = n;
+        }
+    }
+    /** The price of what left() counted: the cheapest row on sale, or of any row when none is */
+    static int cost(String rows, java.util.Set<Integer> flags) {
+        int best = ThorFormats.OWN; boolean open = false;
+        if (rows != null) for (String row : rows.split("/")) {
+            String[] p = row.split(":");
+            if (p.length < 4) continue;
+            int price;
+            try { price = Integer.parseInt(p[3]); } catch (NumberFormatException e) { continue; }
+            boolean on = left(row, flags) > SOLD;
+            if (open && !on) continue;
+            if (on && !open || best == ThorFormats.OWN || price >= 0 && (best < 0 || price < best)) best = price;
+            open |= on;
+        }
+        return best;
     }
 
     static final int LOCKED = -1, SOLD = 0, ENDLESS = Integer.MAX_VALUE;
@@ -194,7 +218,7 @@ final class ThorItems {
         List<Integer> out = new ArrayList<>();
         for (Item i : list) for (String row : i.stock.split("[,/]")) {
             String[] p = row.split(":");
-            if (p.length != 3) continue;
+            if (p.length < 3) continue;
             int release = Integer.parseInt(p[0]), bought = Integer.parseInt(p[1]), quantity = Integer.parseInt(p[2]);
             if (release > 0) out.add(release);
             if (bought > 0 && quantity > 0) for (int k = 0; k < 8; k++) out.add(bought + k);
@@ -371,7 +395,7 @@ final class ThorItems {
     /** The tables wanted; each null until found */
     static final class Tables {
         Map<Integer, ThorFormats.Lot> lots; List<ThorFormats.Point> graces, marks; List<ThorFormats.Conv> convs; Map<Integer, ThorFormats.Npc> npcs; Map<Integer, ThorFormats.Lot> enemy; Map<Integer, ThorFormats.Ware> shops;
-        final Map<Integer, Map<Integer, Integer>> pictures = new HashMap<>();
+        final Map<Integer, Map<Integer, Integer>> pictures = new HashMap<>(), prices = new HashMap<>();
         boolean all() { return lots != null && graces != null && marks != null && convs != null && npcs != null && enemy != null && shops != null && pictures.size() == ThorFormats.EQUIP.length; }
         /** Takes the table of this type at b[h] if it is one wanted; false when there is no table there */
         private boolean take(String type, byte[] b, int h, List<Found> found) {
@@ -383,7 +407,7 @@ final class ThorItems {
                 else if (type.equals(ThorFormats.SHOPS)) { Map<Integer, ThorFormats.Ware> t = ThorFormats.wares(b, h); if (shops == null && merchants(t)) shops = t; }
                 else if (type.startsWith("EQUIP_")) {
                     int k = java.util.Arrays.asList(ThorFormats.EQUIP).indexOf(type);   // the tables are in the kinds' order
-                    Map<Integer, Integer> t = ThorFormats.pictures(b, h, k); if (!t.isEmpty() && !pictures.containsKey(k + ThorFormats.GOODS)) pictures.put(k + ThorFormats.GOODS, t);
+                    Map<Integer, Integer> t = ThorFormats.pictures(b, h, k); if (!t.isEmpty() && !pictures.containsKey(k + ThorFormats.GOODS)) { pictures.put(k + ThorFormats.GOODS, t); prices.put(k + ThorFormats.GOODS, ThorFormats.prices(b, h, k)); }
                 }
                 else { List<ThorFormats.Conv> t = ThorFormats.convs(b, h); if (convs == null) convs = t; }
                 return true;

@@ -23,7 +23,9 @@ final class ThorFormats {
     static final class Npc { int name, drop, gift; }
     /** A shop's row: what is sold, and the flag counting how much of it is gone (0: no end of it) */
     /** flag: where the game keeps how many were bought; release: the flag that puts it on sale, 0 from the start; quantity: how many there are, below 1 without end */
-    static final class Ware { int item, kind, flag, release, quantity; }
+    static final class Ware { int item, kind, flag, release, quantity, price = -1; }
+    /** A price in runes is 0 or more; OWN: the item's own, from its table; TRADE: paid in something else */
+    static final int OWN = -1, TRADE = -2;
     static final class Lot { final int[] item = new int[8], kind = new int[8]; int flag; }
     static final int GOODS = 1, WEAPON = 2, ARMOR = 3, TALISMAN = 4, ASH = 5, CUSTOM = 6;
 
@@ -121,7 +123,8 @@ final class ThorFormats {
         for (Map.Entry<Integer, Integer> e : rows(b, from, SHOPS, 0x34).entrySet()) {
             int d = e.getValue(), kind = b[d + 0x17] & 255, item = i32(b, d);
             if (kind >= kinds.length || item <= 0) continue;
-            Ware w = new Ware(); w.item = item; w.kind = kinds[kind]; w.flag = Math.max(0, i32(b, d + 0x0C)); w.release = Math.max(0, i32(b, d + 0x10)); w.quantity = (short) i16(b, d + 0x14); out.put(e.getKey(), w);
+            Ware w = new Ware(); w.item = item; w.kind = kinds[kind]; w.flag = Math.max(0, i32(b, d + 0x0C)); w.release = Math.max(0, i32(b, d + 0x10)); w.quantity = (short) i16(b, d + 0x14);
+            w.price = i32(b, d + 0x08) > 0 || b[d + 0x18] != 0 ? TRADE : Math.max(OWN, i32(b, d + 0x04)); out.put(e.getKey(), w);
         }
         return out;
     }
@@ -171,6 +174,19 @@ final class ThorFormats {
         for (Map.Entry<Integer, Integer> e : rows(b, from, EQUIP[table], PICTURE_AT[table] + 2).entrySet()) {
             int n = i16(b, e.getValue() + PICTURE_AT[table]) & 0xFFFF;
             if (n > 0) out.put(e.getKey(), n);
+        }
+        return out;
+    }
+
+    private static final int[] PRICE_AT = {0x10, -1, 0x1C, 0x14, -1};   // weapons' and ashes' tables name none
+
+    /** Each item's own price, where its table has one */
+    static Map<Integer, Integer> prices(byte[] b, int from, int table) throws IOException {
+        Map<Integer, Integer> out = new HashMap<>();
+        if (PRICE_AT[table] < 0) return out;
+        for (Map.Entry<Integer, Integer> e : rows(b, from, EQUIP[table], PRICE_AT[table] + 4).entrySet()) {
+            int n = i32(b, e.getValue() + PRICE_AT[table]);
+            if (n >= 0) out.put(e.getKey(), n);
         }
         return out;
     }

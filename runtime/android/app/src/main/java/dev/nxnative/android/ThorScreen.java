@@ -203,7 +203,7 @@ final class ThorScreen implements Application.ActivityLifecycleCallbacks, Displa
             if (i.wares.isEmpty()) continue;
             String[] names = i.wares.split(", "), rows = i.stock.split(",");
             for (int k = 0; k < names.length && k < rows.length; k++) for (String row : rows[k].split("/")) {
-                String[] p = row.split(":"); if (p.length != 3) continue;
+                String[] p = row.split(":"); if (p.length < 3) continue;
                 int from = Integer.parseInt(p[1]), quantity = Integer.parseInt(p[2]); if (from <= 0 || quantity <= 0) continue;
                 StringBuilder bits = new StringBuilder(); for (int b = 0; b < 8; b++) bits.append(f.contains(from + b) ? '1' : '0');
                 if (bits.indexOf("1") >= 0 && had.add(i.name + names[k] + from))
@@ -654,7 +654,7 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
     private final class Bars implements Runnable { final ThorHudArt h; Bars(ThorHudArt h) { this.h = h; } @Override public void run() { panel.hud = h; if ((panel.tab == ThorPanel.HOME || panel.tab == ThorPanel.SETTINGS) && !panel.dim) redraw(); } }
     /** The item map's list: from the file of an earlier run, else read once from the game package and the running game. Each step is shown and written to items-report.txt */
     private final class Loot implements Runnable, ThorData.Log {
-        private static final String FILE = "map-v11.tsv";
+        private static final String FILE = "map-v12.tsv";
         private final File game;
         private final long begun = SystemClock.uptimeMillis();
         private java.io.FileWriter report;
@@ -734,6 +734,7 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
             if (t.marks != null) ThorItems.points(list, t.marks, places, ThorItems.PLACE);
             if (t.npcs != null) {
                 java.util.Map<Integer, java.util.List<int[]>> shops = t.shops == null ? new HashMap<Integer, java.util.List<int[]>>() : shopsOf(talks, folk, t.shops.keySet());
+                if (t.shops != null) ThorItems.price(t.shops, t.prices);
                 ThorItems.people(list, folk, t.npcs, names.get(7), new HashSet<String>(store.bossNames.values()), shops, t.shops, names);
                 ThorItems.drops(list, folk, t.npcs, t.enemy, t.lots, names);
                 HashSet<Integer> told = new HashSet<>();   // which blocks of shop rows each merchant's script names
