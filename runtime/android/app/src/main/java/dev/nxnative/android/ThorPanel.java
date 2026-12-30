@@ -683,15 +683,15 @@ final class ThorPanel {
         g.restore();
         zone(side, SKY, w - side, end, 0, 0);
         String state = art == null || real ? "" : art.state();
-        if (!state.isEmpty()) { card(side + 16, SKY + 16, side + 596, SKY + 72, edge, c[1], false); write(state, side + 36, SKY + 54, 26, c[6], 0, false, 540); }
+        if (!state.isEmpty()) { card(side + 16, SKY + 108, side + 596, SKY + 164, edge, c[1], false); write(state, side + 36, SKY + 146, 26, c[6], 0, false, 540); }
         float x = w - side - 66, t = SKY + 64;
         disc(x, t, ThorIcons.PLUS, ZOOM, 1, false); disc(x, t + 108, ThorIcons.MINUS, ZOOM, 0, false); disc(x, t + 216, ThorIcons.LOCK, FOLLOW, 0, follow); disc(x, t + 324, ThorIcons.PIN, PIN, 0, false);
         disc(x, t + 432, ThorIcons.LAYERS, MAPAREA, mapArea == 60 ? 62 : mapArea == 62 ? 61 : 60, false);
         if (!real) disc(x, t + 540, ThorIcons.PICTURE, PICTURE, 0, pic);
         float foot = store.following() != null ? 180 : chosen != null || chosenItem != null || person != null || store.lead != null || store.num("dropped", 0) > 0 ? 120 : 16;
-        button(side + 16, end - foot - 80, side + 236, end - foot, query.isEmpty() ? "Show" : "Search on", null, LOOT, 0, lootOpen || !query.isEmpty());
+        button(side + 16, SKY + 16, side + 236, SKY + 96, query.isEmpty() ? "Show" : "Search on", null, LOOT, 0, lootOpen || !query.isEmpty());   // at the top: no card reaches there
         if (lootOpen) filters();
-        else if (!lootState.isEmpty()) write(lootState, side + 252, end - foot - 30, 26, c[6], 0, false, w - side - 420);
+        else if (!lootState.isEmpty()) write(lootState, side + 16, end - foot - 30, 26, c[6], 0, false, w - side - 420);
         int lost = store.num("dropped", 0);
         if (chosenItem != null) {
             boolean got = found(chosenItem), auto = flags != null && flags.contains(chosenItem.flag);
@@ -928,7 +928,7 @@ final class ThorPanel {
         int n = ThorItems.CATS.length;
         int[] got = new int[n], all = new int[n];
         for (ThorItems.Item i : items) { all[i.cat]++; if (found(i)) got[i.cat]++; }
-        float l = 48, wide = Math.min(840, w - 250), one = (wide - 48) / 2, y = SKY + 16;
+        float l = 280, wide = Math.min(840, w - 440), one = (wide - 48) / 2, y = SKY + 16;   // beside the Show button, which closes it
         int rows = (n + 1) / 2;
         card(l, y, l + wide, y + 24 + (rows + (query.isEmpty() ? 3 : 4)) * 78, edge, c[1], false);
         y += 16;
