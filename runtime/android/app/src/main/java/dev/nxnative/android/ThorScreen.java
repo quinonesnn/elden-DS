@@ -631,7 +631,7 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
     private final class Bars implements Runnable { final ThorHudArt h; Bars(ThorHudArt h) { this.h = h; } @Override public void run() { panel.hud = h; if ((panel.tab == ThorPanel.HOME || panel.tab == ThorPanel.SETTINGS) && !panel.dim) redraw(); } }
     /** The item map's list: from the file of an earlier run, else read once from the game package and the running game. Each step is shown and written to items-report.txt */
     private final class Loot implements Runnable, ThorData.Log {
-        private static final String FILE = "map-v6.tsv";
+        private static final String FILE = "map-v7.tsv";
         private final File game;
         private final long begun = SystemClock.uptimeMillis();
         private java.io.FileWriter report;
@@ -713,6 +713,13 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
                 java.util.Map<Integer, java.util.List<int[]>> shops = t.shops == null ? new HashMap<Integer, java.util.List<int[]>>() : shopsOf(talks, folk, t.shops.keySet());
                 ThorItems.people(list, folk, t.npcs, names.get(7), new HashSet<String>(store.bossNames.values()), shops, t.shops, names);
                 ThorItems.drops(list, folk, t.npcs, t.enemy, t.lots, names);
+                int sellers = 0; StringBuilder none = new StringBuilder();
+                for (ThorItems.Item i : list) {
+                    if (i.cat != ThorItems.PERSON) continue;
+                    if (!i.wares.isEmpty()) { sellers++; report(i.name + " sells " + i.wares.split(", ").length + " things"); }
+                    else if (ThorItems.sells(i.name)) none.append(none.length() == 0 ? "" : ", ").append(i.name);
+                }
+                report((t.shops == null ? 0 : t.shops.size()) + " shop rows, " + sellers + " characters with stock" + (none.length() == 0 ? "" : "; merchants without: " + none));
             }
             if (t.convs != null) ThorItems.world(list, t.convs);
             ThorItems.pictures(list, t.pictures);

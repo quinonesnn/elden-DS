@@ -127,14 +127,16 @@ final class ThorFormats {
 
     /**
      * The shops a talk script opens, as {first row, last row}. Opening one takes two whole numbers, each a little program of its own: 0x82, the number, 0xA1. So two of
-     * those one after the other that are both rows of the shop table, in order and not far apart, are taken as a shop
+     * those one after the other, in order, not far apart and with rows of the shop table between them, are taken as a shop. The numbers are the ends of a block: the last is
+     * usually no row of its own
      */
     static List<int[]> shops(byte[] esd, java.util.Set<Integer> rows) throws IOException {
         List<int[]> out = new ArrayList<>();
         for (int o = 0; o + 12 <= esd.length; o++) {
             if ((esd[o] & 255) != 0x82 || (esd[o + 5] & 255) != 0xA1 || (esd[o + 6] & 255) != 0x82 || (esd[o + 11] & 255) != 0xA1) continue;
             int a = i32(esd, o + 1), z = i32(esd, o + 7);
-            if (z >= a && z - a < 1000 && rows.contains(a) && rows.contains(z)) out.add(new int[] {a, z});
+            if (a < 100000 || z < a || z - a >= 1000) continue;
+            for (int r = a; r <= z; r++) if (rows.contains(r)) { out.add(new int[] {a, z}); break; }
         }
         return out;
     }

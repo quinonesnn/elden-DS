@@ -147,6 +147,8 @@ public class ThorItemsTest {
         byte[] esd = {5, (byte) 0x82, -96, -122, 1, 0, (byte) 0xA1, (byte) 0x82, -95, -122, 1, 0, (byte) 0xA1, 9};   // shop 100000 to 100001
         List<int[]> opened = ThorFormats.shops(esd, wares.keySet());
         check(opened.size() == 1 && opened.get(0)[0] == 100000 && opened.get(0)[1] == 100001, "a shop opened by a talk script");
+        byte[] round = esd.clone(); round[8] = -72;   // ends at 100024, which is no row
+        check(ThorFormats.shops(round, wares.keySet()).size() == 1 && ThorFormats.shops(round, new HashSet<Integer>()).isEmpty(), "a block of shop rows whose last number is none");
         Map<Integer, List<int[]>> talk = new HashMap<>(); talk.put(1000, opened);
         ThorItems.people(met, folk, kinds, npcText, new HashSet<String>(), talk, wares, names(10010, "Golden Seed", 1000000, "Dagger"));
         check(met.size() == 1 && met.get(0).cat == ThorItems.PERSON && ThorItems.sells(met.get(0).name), "an NPC with a name, and a merchant");
