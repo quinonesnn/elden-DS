@@ -631,7 +631,7 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
     private final class Bars implements Runnable { final ThorHudArt h; Bars(ThorHudArt h) { this.h = h; } @Override public void run() { panel.hud = h; if ((panel.tab == ThorPanel.HOME || panel.tab == ThorPanel.SETTINGS) && !panel.dim) redraw(); } }
     /** The item map's list: from the file of an earlier run, else read once from the game package and the running game. Each step is shown and written to items-report.txt */
     private final class Loot implements Runnable, ThorData.Log {
-        private static final String FILE = "map-v7.tsv";
+        private static final String FILE = "map-v8.tsv";
         private final File game;
         private final long begun = SystemClock.uptimeMillis();
         private java.io.FileWriter report;

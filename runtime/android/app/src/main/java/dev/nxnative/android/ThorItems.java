@@ -202,6 +202,12 @@ final class ThorItems {
         return false;
     }
 
+    /** The crafting recipes lie in a table of the same type as the merchants' stock. Theirs are the rows below 100000, so a table with none from there on is not the stock */
+    static boolean merchants(Map<Integer, ThorFormats.Ware> t) {
+        for (int row : t.keySet()) if (row >= 100000) return true;
+        return false;
+    }
+
     static boolean sells(String name) { return name.contains("Merchant") || name.startsWith("Twin Maiden"); }
 
     /** Named characters who talk; one entry for a name at one spot, with what they sell. talk: a script's number to the shops it opens */
@@ -291,7 +297,7 @@ final class ThorItems {
                 else if (type.equals(ThorFormats.GRACES)) { List<ThorFormats.Point> t = ThorFormats.graces(b, h); if (graces == null && !t.isEmpty()) graces = t; }
                 else if (type.equals(ThorFormats.POINTS)) { List<ThorFormats.Point> t = ThorFormats.marks(b, h); if (marks == null && !t.isEmpty()) marks = t; }
                 else if (type.equals(ThorFormats.NPCS)) { Map<Integer, ThorFormats.Npc> t = ThorFormats.npcs(b, h); if (npcs == null && !t.isEmpty()) npcs = t; }
-                else if (type.equals(ThorFormats.SHOPS)) { Map<Integer, ThorFormats.Ware> t = ThorFormats.wares(b, h); if (shops == null && !t.isEmpty()) shops = t; }
+                else if (type.equals(ThorFormats.SHOPS)) { Map<Integer, ThorFormats.Ware> t = ThorFormats.wares(b, h); if (shops == null && merchants(t)) shops = t; }
                 else if (type.startsWith("EQUIP_")) {
                     int k = java.util.Arrays.asList(ThorFormats.EQUIP).indexOf(type);   // the tables are in the kinds' order
                     Map<Integer, Integer> t = ThorFormats.pictures(b, h, k); if (!t.isEmpty() && !pictures.containsKey(k + ThorFormats.GOODS)) pictures.put(k + ThorFormats.GOODS, t);
