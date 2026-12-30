@@ -254,7 +254,7 @@ final class ThorPanel {
     private static final int TAB = 1, OFF = 2, ACT = 3, EDIT = 4, SLOTS = 5, ADD = 6, PICK = 7, RENAME = 8, LEFT = 9, RIGHT = 10, DELETE = 11, DONE = 12, ZOOM = 13, FOLLOW = 14, PIN = 15,
             PICTURE = 16, UNPIN = 17, SIDE = 18, QUEST = 19, STEP = 20, REGION = 21, BOSS = 22, GFX = 23, FPS = 24, GEN = 25, THEME = 26, TOGGLE = 27, NOTE = 28, NOTENEW = 29, NOTEDEL = 30,
             KEY = 31, MAPAREA = 32, ORDER = 33, FITOFF = 34, REFIT = 35, CLEAR = 36, PAGE = 37, TEST = 38, OPTION = 39, DRIVER = 40, THREADS = 41, LIGHTER = 42, COOL = 43, COOLTEST = 44, BOX = 45, USEKEY = 46, ASK = 47, LEAD = 48, LEADOFF = 49, THING = 50, GROUP = 51, SPOT = 52, SPOTS = 53, LEFTONLY = 54, PATH = 55, STOP = 56, GOPATH = 57, SKIP = 58, MET = 59, FOLKS = 60, EFFECT = 61,
-            LOOT = 62, LOOTCAT = 63, LOOTHIDE = 64, LOOTMARK = 65, LOOTFIND = 66, LOOTCLEAR = 67, LOOTSPOIL = 68, LOOTGRACE = 69;
+            LOOT = 62, LOOTCAT = 63, LOOTHIDE = 64, LOOTMARK = 65, LOOTFIND = 66, LOOTCLEAR = 67, LOOTSPOIL = 68, LOOTGRACE = 69, WARE = 70, HOLD = 71;
     private static final String[] TOGGLES = {"notes", "large", "hidebosses", "slim", "hidemap", "gamebars", "slowpouch", "wheel", "people", "rest"};
 
     void draw(Canvas canvas, long now) {
@@ -831,31 +831,48 @@ final class ThorPanel {
         }
         return s.toString();
     }
-    /** What the chosen thing looks like and where it is, and what a merchant sells, above its card */
+    /** Which of the chosen merchant's things is shown */
+    private int ware; private ThorItems.Item wareOf;
+    /** What the chosen thing looks like and where it is, above its card; for a merchant, what they sell, one at a time */
     private void about(ThorItems.Item i, float side, float end) {
-        String words = where(i), wares = i.wares.isEmpty() ? "" : "Sells: " + i.wares;
-        int first = i.cat <= ThorItems.OTHER ? number(i.pics, 0) : 0;
+        String words = where(i);
+        String[] sold = i.wares.isEmpty() ? new String[0] : i.wares.split(", ");
         read = 0;
-        Bitmap one = mapPic(first);
-        String[] sold = i.cat == ThorItems.PERSON && !i.pics.isEmpty() ? i.pics.split(",") : new String[0];
+        Bitmap one = i.cat <= ThorItems.OTHER ? mapPic(number(i.pics, 0)) : null;
         float left = side + 40, right = w - side - 174, indent = one != null ? 128 : 0, wide = right - left - indent;
         float told = words.isEmpty() ? 0 : wrap(words, left, 0, 29, c[5], wide, false);
-        float top1 = one != null ? Math.max(112, told) : told, row = sold.length > 0 && hud != null && hud.ready ? 84 : 0;
-        float list = wares.isEmpty() ? 0 : wrap(wares, left, 0, 27, c[5], right - left, false);
-        if (top1 + row + list == 0) return;
-        float top = end - 116 - (top1 + row + list) - 28;
+        float top1 = one != null ? Math.max(112, told) : told, shelf = sold.length > 0 ? 196 : 0;
+        if (top1 + shelf == 0) return;
+        float top = end - 116 - (top1 + shelf) - 28;
         card(side + 16, top, w - side - 150, end - 112, edge, c[1], false);
+        zone(side + 16, top, w - side - 150, end - 112, HOLD, 0);   // a touch here does not reach the map
         if (one != null) { box.set(left, top + 14, left + 112, top + 126); g.drawBitmap(one, null, box, image); }
         if (!words.isEmpty()) wrap(words, left + indent, top + 42, 29, c[5], wide, true);
-        if (row > 0) {
-            float x = left;
-            for (int k = 0; k < sold.length && x + 76 <= right; k++) {
-                Bitmap b = mapPic(number(i.pics, k));
-                if (b == null) continue;
-                box.set(x, top + top1 + 18, x + 76, top + top1 + 94); g.drawBitmap(b, null, box, image); x += 80;
-            }
+        if (shelf > 0) shelf(i, sold, side + 28, w - side - 162, top + top1 + 14);
+    }
+    /** The carousel: the thing chosen large in the middle, its neighbours small beside it, arrows at the ends, its name below */
+    private void shelf(ThorItems.Item i, String[] sold, float l, float r, float t) {
+        int n = sold.length;
+        if (wareOf != i) {   // a search opens it at what was looked for
+            wareOf = i; ware = 0;
+            if (!query.isEmpty()) for (int k = 0; k < n; k++) if (ThorItems.hasAll(ThorItems.fold(sold[k]), words())) { ware = k; break; }
         }
-        if (!wares.isEmpty()) wrap(wares, left, top + top1 + row + 42, 27, c[5], right - left, true);
+        ware = Math.floorMod(ware, n);
+        float mid = (l + r) / 2, high = t + 64;
+        button(l + 6, t + 18, l + 86, t + 110, "<", null, WARE, Math.floorMod(ware - 1, n), false);
+        button(r - 86, t + 18, r - 6, t + 110, ">", null, WARE, Math.floorMod(ware + 1, n), false);
+        int beside = Math.min(2, (n - 1) / 2);
+        for (int d = -beside; d <= beside; d++) {
+            int k = Math.floorMod(ware + d, n);
+            float x = mid + d * 132 + Integer.signum(d) * 14, half = d == 0 ? 62 : 38;
+            if (d == 0) card(x - half - 4, high - half - 4, x + half + 4, high + half + 4, c[4], c[0], false);
+            Bitmap b = mapPic(number(i.pics, k));
+            if (b != null) { box.set(x - half, high - half, x + half, high + half); g.drawBitmap(b, null, box, image); }
+            else write("?", x, high + 14, 40, c[6], 1, true, 0);
+            if (d != 0) zone(x - 56, t, x + 56, t + 128, WARE, k);
+        }
+        write(sold[ware], mid, t + 164, 32, c[5], 1, true, r - l - 190);
+        write((ware + 1) + " / " + n, r - 20, t + 164, 24, c[6], 2, false, 0);
     }
     /** Whether the thing is well above or below, where both heights are of the same map block */
     private String height(ThorItems.Item i) {
@@ -1488,6 +1505,8 @@ final class ThorPanel {
             case LOOTFIND: lootOpen = false; type(3, -1, query); break;
             case LOOTCLEAR: query = ""; chosenItem = null; break;
             case LOOTGRACE: nearestGrace(); break;
+            case WARE: ware = a; break;
+            case HOLD: break;
             case LOOTSPOIL: store.put("hidebosses", store.on("hidebosses", false) ? 0 : 1); break;
             case LOOTHIDE: store.put("loothide", store.on("loothide", true) ? 0 : 1); break;
             case LOOTMARK: if (chosenItem != null) toggle(chosenItem.key()); break;

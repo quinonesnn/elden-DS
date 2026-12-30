@@ -631,7 +631,7 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
     private final class Bars implements Runnable { final ThorHudArt h; Bars(ThorHudArt h) { this.h = h; } @Override public void run() { panel.hud = h; if ((panel.tab == ThorPanel.HOME || panel.tab == ThorPanel.SETTINGS) && !panel.dim) redraw(); } }
     /** The item map's list: from the file of an earlier run, else read once from the game package and the running game. Each step is shown and written to items-report.txt */
     private final class Loot implements Runnable, ThorData.Log {
-        private static final String FILE = "map-v8.tsv";
+        private static final String FILE = "map-v9.tsv";
         private final File game;
         private final long begun = SystemClock.uptimeMillis();
         private java.io.FileWriter report;
@@ -713,6 +713,13 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
                 java.util.Map<Integer, java.util.List<int[]>> shops = t.shops == null ? new HashMap<Integer, java.util.List<int[]>>() : shopsOf(talks, folk, t.shops.keySet());
                 ThorItems.people(list, folk, t.npcs, names.get(7), new HashSet<String>(store.bossNames.values()), shops, t.shops, names);
                 ThorItems.drops(list, folk, t.npcs, t.enemy, t.lots, names);
+                HashSet<Integer> told = new HashSet<>();   // which blocks of shop rows each merchant's script names
+                for (java.util.List<ThorFormats.Person> l : folk.values()) for (ThorFormats.Person c : l) {
+                    java.util.List<int[]> s = shops.get(c.talk); ThorFormats.Npc n = t.npcs.get(c.npc);
+                    if (s == null || s.isEmpty() || n == null || !told.add(c.talk)) continue;
+                    StringBuilder b = new StringBuilder(); for (int[] r : s) b.append(' ').append(r[0]).append('-').append(r[1]);
+                    report("talk " + c.talk + " (" + (names.get(7) == null ? "?" : names.get(7).get(n.name)) + ", character " + c.npc + "):" + b);
+                }
                 int sellers = 0; StringBuilder none = new StringBuilder();
                 for (ThorItems.Item i : list) {
                     if (i.cat != ThorItems.PERSON) continue;

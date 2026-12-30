@@ -130,14 +130,15 @@ final class ThorItems {
     /** The pictures of what each entry holds or sells, out of the game's tables: kind to (id to picture) */
     static void pictures(List<Item> list, Map<Integer, Map<Integer, Integer>> of) {
         for (Item i : list) {
-            java.util.LinkedHashSet<Integer> out = new java.util.LinkedHashSet<>();
+            boolean each = i.cat == PERSON;   // a merchant's pictures stand one for one beside the names, 0 where there is none
+            java.util.Collection<Integer> out = each ? new ArrayList<Integer>() : new java.util.LinkedHashSet<Integer>();
             for (int[] t : i.things) {
                 Map<Integer, Integer> m = of.get(t[0]);
-                if (m == null) continue;
+                if (m == null) { if (each) out.add(0); continue; }
                 // weapons carry their upgrade and affinity in the last digits
                 Integer n = m.containsKey(t[1]) || t[0] != ThorFormats.WEAPON ? m.get(t[1]) : m.get(t[1] / 10000 * 10000);
-                if (n != null) out.add(n);
-                if (out.size() == 16) break;
+                if (n != null) out.add(n); else if (each) out.add(0);
+                if (!each && out.size() == 16) break;
             }
             StringBuilder b = new StringBuilder();
             for (int n : out) b.append(b.length() == 0 ? "" : ",").append(n);
