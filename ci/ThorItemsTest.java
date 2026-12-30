@@ -155,6 +155,10 @@ public class ThorItemsTest {
         Map<String, java.util.Set<String>> only = new HashMap<>();
         only.put("100625-100649", java.util.Collections.singleton("Nomadic Merchant")); only.put("100650-100674", java.util.Collections.singleton("Isolated Merchant"));
         check(ThorItems.own(three, "Merchant Kal\u00e9", only).size() == 1 && ThorItems.own(three, "Twin Maiden Husks", only).size() == 3, "other merchants' blocks are left out");
+        java.util.Set<Integer> on = new HashSet<>(java.util.Arrays.asList(500, 701));
+        check(ThorItems.left("0:600:1", on) == 1 && ThorItems.left("0:701:1", on) == ThorItems.SOLD && ThorItems.left("400:600:1", on) == ThorItems.LOCKED
+                && ThorItems.left("500:0:-1", on) == ThorItems.ENDLESS && ThorItems.left("400:0:-1/0:701:1", on) == ThorItems.SOLD && ThorItems.left("0:700:3", on) == 2
+                && ThorItems.left("400:600:1", null) == ThorItems.ENDLESS, "stock by the game's flags: locked, sold out, how many left");
         Map<Integer, List<int[]>> talk = new HashMap<>(); talk.put(1000, opened);
         ThorItems.people(met, folk, kinds, npcText, new HashSet<String>(), talk, wares, names(10010, "Golden Seed", 1000000, "Dagger"));
         check(met.size() == 1 && met.get(0).cat == ThorItems.PERSON && ThorItems.sells(met.get(0).name), "an NPC with a name, and a merchant");

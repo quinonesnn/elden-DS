@@ -193,12 +193,34 @@ final class ThorScreen implements Application.ActivityLifecycleCallbacks, Displa
         }
     };
 
+    private java.util.List<ThorItems.Item> sellers;
+    /** What the game's flags say was bought, for checking how it counts: each limited thing with any of its eight count flags set */
+    private void bought(HashSet<Integer> f) {
+        if (sellers == null) return;
+        StringBuilder s = new StringBuilder("name, quantity, the eight flags from where the count is kept, left as read\n");
+        HashSet<String> had = new HashSet<>();
+        for (ThorItems.Item i : sellers) {
+            if (i.wares.isEmpty()) continue;
+            String[] names = i.wares.split(", "), rows = i.stock.split(",");
+            for (int k = 0; k < names.length && k < rows.length; k++) for (String row : rows[k].split("/")) {
+                String[] p = row.split(":"); if (p.length != 3) continue;
+                int from = Integer.parseInt(p[1]), quantity = Integer.parseInt(p[2]); if (from <= 0 || quantity <= 0) continue;
+                StringBuilder bits = new StringBuilder(); for (int b = 0; b < 8; b++) bits.append(f.contains(from + b) ? '1' : '0');
+                if (bits.indexOf("1") >= 0 && had.add(i.name + names[k] + from))
+                    s.append(i.name).append(": ").append(names[k]).append(", ").append(quantity).append(", ").append(bits).append(" at ").append(from).append(", ").append(ThorItems.left(row, f)).append('\n');
+            }
+        }
+        try (java.io.FileWriter w = new java.io.FileWriter(new File(store.dir, "shop-report.txt"))) { w.write(s.toString()); } catch (IOException e) { note("second screen: " + e); }
+    }
     private boolean marked(int flag) { return graces.contains(flag) || store.bossNames.containsKey(flag); }
 
     /** The item map's flags join the ones read; the panel gets the list. On the data thread */
     private void listed(final java.util.List<ThorItems.Item> list) {
-        int[] all = java.util.Arrays.copyOf(wanted, wanted.length + list.size());
+        java.util.List<Integer> stock = ThorItems.stockFlags(list);
+        int[] all = java.util.Arrays.copyOf(wanted, wanted.length + list.size() + stock.size());
         for (int i = 0; i < list.size(); i++) all[wanted.length + i] = list.get(i).flag;
+        for (int i = 0; i < stock.size(); i++) all[wanted.length + list.size() + i] = stock.get(i);
+        sellers = list;
         wanted = all;
         ui.post(new Runnable() { @Override public void run() { panel.items = list; loot(""); } });
     }
@@ -269,6 +291,7 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
                     }
                 }
                 flags = f; changed = true;
+                bought(f);
             }
             ThorStore.Lead l = store.lead;
             if (f != null && l != null && l.flag != 0 && f.contains(l.flag) && store.following() == null) { store.lead(null); changed = true; }   // done: nothing to lead to
@@ -631,7 +654,7 @@ String[] q = at.split(","); if (q.length == 3) try { gear.pick = Integer.parseIn
     private final class Bars implements Runnable { final ThorHudArt h; Bars(ThorHudArt h) { this.h = h; } @Override public void run() { panel.hud = h; if ((panel.tab == ThorPanel.HOME || panel.tab == ThorPanel.SETTINGS) && !panel.dim) redraw(); } }
     /** The item map's list: from the file of an earlier run, else read once from the game package and the running game. Each step is shown and written to items-report.txt */
     private final class Loot implements Runnable, ThorData.Log {
-        private static final String FILE = "map-v10.tsv";
+        private static final String FILE = "map-v11.tsv";
         private final File game;
         private final long begun = SystemClock.uptimeMillis();
         private java.io.FileWriter report;

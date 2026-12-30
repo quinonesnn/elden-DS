@@ -22,7 +22,8 @@ final class ThorFormats {
     /** A kind of character: its name's number, and the lots it drops from the enemies' table and from the map's */
     static final class Npc { int name, drop, gift; }
     /** A shop's row: what is sold, and the flag counting how much of it is gone (0: no end of it) */
-    static final class Ware { int item, kind, flag; }
+    /** flag: where the game keeps how many were bought; release: the flag that puts it on sale, 0 from the start; quantity: how many there are, below 1 without end */
+    static final class Ware { int item, kind, flag, release, quantity; }
     static final class Lot { final int[] item = new int[8], kind = new int[8]; int flag; }
     static final int GOODS = 1, WEAPON = 2, ARMOR = 3, TALISMAN = 4, ASH = 5, CUSTOM = 6;
 
@@ -120,7 +121,7 @@ final class ThorFormats {
         for (Map.Entry<Integer, Integer> e : rows(b, from, SHOPS, 0x34).entrySet()) {
             int d = e.getValue(), kind = b[d + 0x17] & 255, item = i32(b, d);
             if (kind >= kinds.length || item <= 0) continue;
-            Ware w = new Ware(); w.item = item; w.kind = kinds[kind]; w.flag = Math.max(0, i32(b, d + 0x0C)); out.put(e.getKey(), w);
+            Ware w = new Ware(); w.item = item; w.kind = kinds[kind]; w.flag = Math.max(0, i32(b, d + 0x0C)); w.release = Math.max(0, i32(b, d + 0x10)); w.quantity = (short) i16(b, d + 0x14); out.put(e.getKey(), w);
         }
         return out;
     }

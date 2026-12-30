@@ -740,7 +740,7 @@ final class ThorPanel {
     /** A boss not beaten keeps its name to itself when the player asked for that */
     private boolean secret(ThorItems.Item i) { return i.cat == ThorItems.BOSS && store.on("hidebosses", false) && !found(i); }
     private String title(ThorItems.Item i) { return secret(i) ? "A boss not yet beaten" : i.name; }
-    private boolean matches(ThorItems.Item i) { return !secret(i) && ThorItems.answers(i, words()); }
+    private boolean matches(ThorItems.Item i) { return !secret(i) && ThorItems.answers(i, words(), flags); }
     private String wordsOf; private String[] words = new String[0];
     private String[] words() {
         if (!query.equals(wordsOf)) { wordsOf = query; String f = ThorItems.fold(query); words = f.isEmpty() ? new String[0] : f.split(" "); }
@@ -841,7 +841,7 @@ final class ThorPanel {
         Bitmap one = i.cat <= ThorItems.OTHER ? mapPic(number(i.pics, 0)) : null;
         float left = side + 40, right = w - side - 174, indent = one != null ? 128 : 0, wide = right - left - indent;
         float told = words.isEmpty() ? 0 : wrap(words, left, 0, 29, c[5], wide, false);
-        float top1 = one != null ? Math.max(112, told) : told, shelf = sold.length > 0 ? 196 : 0;
+        float top1 = one != null ? Math.max(112, told) : told, shelf = sold.length > 0 ? 222 : 0;
         if (top1 + shelf == 0) return;
         float top = end - 116 - (top1 + shelf) - 28;
         card(side + 16, top, w - side - 150, end - 112, edge, c[1], false);
@@ -852,10 +852,17 @@ final class ThorPanel {
     }
     /** The carousel: the thing chosen large in the middle, its neighbours small beside it, arrows at the ends, its name below */
     private void shelf(ThorItems.Item i, String[] sold, float l, float r, float t) {
-        int n = sold.length;
+        // what the game would show now: for sale first, then sold out; what is not on sale yet is only counted
+        String[] rows = i.stock.split(",");
+        int[] left = new int[sold.length], at = new int[sold.length];
+        int n = 0, locked = 0;
+        for (int k = 0; k < sold.length; k++) { left[k] = ThorItems.left(k < rows.length ? rows[k] : "", flags); if (left[k] > ThorItems.SOLD) at[n++] = k; else if (left[k] == ThorItems.LOCKED) locked++; }
+        int open = n;
+        for (int k = 0; k < sold.length; k++) if (left[k] == ThorItems.SOLD) at[n++] = k;
+        if (n == 0) { write("Nothing on sale yet", (l + r) / 2, t + 90, 32, c[6], 1, false, r - l - 20); return; }
         if (wareOf != i) {   // a search opens it at what was looked for
             wareOf = i; ware = 0;
-            if (!query.isEmpty()) for (int k = 0; k < n; k++) if (ThorItems.hasAll(ThorItems.fold(sold[k]), words())) { ware = k; break; }
+            if (!query.isEmpty()) for (int k = 0; k < n; k++) if (ThorItems.hasAll(ThorItems.fold(sold[at[k]]), words())) { ware = k; break; }
         }
         ware = Math.floorMod(ware, n);
         float mid = (l + r) / 2, high = t + 64;
@@ -866,13 +873,18 @@ final class ThorPanel {
             int k = Math.floorMod(ware + d, n);
             float x = mid + d * 132 + Integer.signum(d) * 14, half = d == 0 ? 62 : 38;
             if (d == 0) card(x - half - 4, high - half - 4, x + half + 4, high + half + 4, c[4], c[0], false);
-            Bitmap b = mapPic(number(i.pics, k));
+            Bitmap b = mapPic(number(i.pics, at[k]));
             if (b != null) { box.set(x - half, high - half, x + half, high + half); g.drawBitmap(b, null, box, image); }
             else write("?", x, high + 14, 40, c[6], 1, true, 0);
+            if (k >= open) { fill.setColor(0xB0000000); g.drawRect(x - half, high - half, x + half, high + half, fill); }   // sold out
             if (d != 0) zone(x - 56, t, x + 56, t + 128, WARE, k);
         }
-        write(sold[ware], mid, t + 164, 32, c[5], 1, true, r - l - 190);
-        write((ware + 1) + " / " + n, r - 20, t + 164, 24, c[6], 2, false, 0);
+        int k = at[ware];
+        write(sold[k], mid, t + 160, 32, ware < open ? c[5] : c[6], 1, true, r - l - 190);
+        write((ware + 1) + " / " + n, r - 20, t + 160, 24, c[6], 2, false, 0);
+        String state = left[k] == ThorItems.SOLD ? "Sold out" : left[k] == ThorItems.ENDLESS ? "" : left[k] + " left";
+        if (locked > 0) state += (state.isEmpty() ? "" : "  \u00B7  ") + locked + " more not on sale yet";
+        if (!state.isEmpty()) write(state, mid, t + 194, 24, left[k] == ThorItems.SOLD ? RED : c[6], 1, false, r - l - 40);
     }
     /** Whether the thing is well above or below, where both heights are of the same map block */
     private String height(ThorItems.Item i) {

@@ -26,6 +26,8 @@ final class ThorItems {
         float y = Float.NaN;
         /** how: LIES or DROPPED. wares: what a merchant sells, or "" */
         int how; String wares = "";
+        /** Beside each name of wares, its shop rows as release:bought:quantity, rows of one name joined by '/', names by ',' */
+        String stock = "";
         /** Kept for searching, made at the first search */
         String foldedName; String[] foldedWares;
         /** The picture numbers of what it is, or of what a merchant sells: "12,34" */
@@ -147,12 +149,57 @@ final class ThorItems {
     }
 
     /** What a merchant who talks by these scripts sells */
-    static String wares(List<int[]> shops, Map<Integer, ThorFormats.Ware> rows, Map<Integer, Map<Integer, String>> names, List<int[]> things) {
-        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
-        if (shops != null) for (int[] s : shops) for (int r = s[0]; r <= s[1]; r++) { ThorFormats.Ware w = rows.get(r); if (w != null && out.add(named(w.kind, w.item, names))) things.add(new int[] {w.kind, w.item}); }
+    static String wares(List<int[]> shops, Map<Integer, ThorFormats.Ware> rows, Map<Integer, Map<Integer, String>> names, List<int[]> things, StringBuilder stock) {
+        java.util.LinkedHashMap<String, String> out = new java.util.LinkedHashMap<>();
+        if (shops != null) for (int[] s : shops) for (int r = s[0]; r <= s[1]; r++) {
+            ThorFormats.Ware w = rows.get(r);
+            if (w == null) continue;
+            String name = named(w.kind, w.item, names), row = w.release + ":" + w.flag + ":" + w.quantity, had = out.get(name);
+            if (had == null) things.add(new int[] {w.kind, w.item});
+            out.put(name, had == null ? row : had + "/" + row);
+        }
         StringBuilder b = new StringBuilder();
-        for (String s : out) b.append(b.length() == 0 ? "" : ", ").append(s);
+        for (Map.Entry<String, String> e : out.entrySet()) {
+            if (b.length() > 0) { b.append(", "); stock.append(','); }
+            b.append(e.getKey()); stock.append(e.getValue());
+        }
         return b.toString();
+    }
+
+    static final int LOCKED = -1, SOLD = 0, ENDLESS = Integer.MAX_VALUE;
+    /** The flags that hold how many of a limited thing were bought: a number, its highest bit first, as wide as the quantity needs */
+    static int width(int quantity) { return 32 - Integer.numberOfLeadingZeros(quantity); }
+    /** How many of a thing can be bought now, by the game's flags: LOCKED, SOLD (out), how many, or ENDLESS. Without flags all is for sale */
+    static int left(String rows, java.util.Set<Integer> flags) {
+        if (flags == null || rows == null || rows.isEmpty()) return ENDLESS;
+        int best = LOCKED;
+        for (String row : rows.split("/")) {
+            String[] p = row.split(":");
+            int release, bought, quantity;
+            try { release = Integer.parseInt(p[0]); bought = Integer.parseInt(p[1]); quantity = Integer.parseInt(p[2]); }
+            catch (RuntimeException e) { return ENDLESS; }
+            if (release > 0 && !flags.contains(release)) continue;
+            int n = ENDLESS;
+            if (quantity > 0 && bought > 0) {
+                int gone = 0;
+                for (int k = 0; k < width(quantity); k++) gone = gone << 1 | (flags.contains(bought + k) ? 1 : 0);
+                n = Math.max(0, quantity - gone);
+            }
+            best = Math.max(best, n);
+        }
+        return best;
+    }
+    /** The flags to read for a merchant's stock: those that put things on sale, and eight from each count of what was bought */
+    static List<Integer> stockFlags(List<Item> list) {
+        List<Integer> out = new ArrayList<>();
+        for (Item i : list) for (String row : i.stock.split("[,/]")) {
+            String[] p = row.split(":");
+            if (p.length != 3) continue;
+            int release = Integer.parseInt(p[0]), bought = Integer.parseInt(p[1]), quantity = Integer.parseInt(p[2]);
+            if (release > 0) out.add(release);
+            if (bought > 0 && quantity > 0) for (int k = 0; k < 8; k++) out.add(bought + k);
+        }
+        return out;
     }
 
     private static Item item(int cat, int id, int flag, ThorData.Place p, float x, float z, String name) {
@@ -191,7 +238,8 @@ final class ThorItems {
     }
 
     /** Whether the entry's name, or one thing it sells, has all the words */
-    static boolean answers(Item i, String[] words) {
+    static boolean answers(Item i, String[] words) { return answers(i, words, null); }
+    static boolean answers(Item i, String[] words, java.util.Set<Integer> flags) {
         if (i.foldedName == null) {
             i.foldedName = fold(i.name);
             String[] sold = i.wares.isEmpty() ? new String[0] : i.wares.split(", ");
@@ -199,7 +247,8 @@ final class ThorItems {
             i.foldedWares = sold;
         }
         if (hasAll(i.foldedName, words)) return true;
-        for (String w : i.foldedWares) if (hasAll(w, words)) return true;
+        String[] stock = i.stock.split(",");
+        for (int k = 0; k < i.foldedWares.length; k++) if (hasAll(i.foldedWares[k], words) && (flags == null || k >= stock.length || left(stock[k], flags) > SOLD)) return true;
         return false;
     }
 
@@ -253,11 +302,12 @@ final class ThorItems {
             if (name == null || bosses.contains(name)) continue;
             ThorData.Place p = ThorData.place(block.getKey(), c.x, c.y, c.z);
             List<int[]> things = new ArrayList<>();
-            String wares = rows == null ? "" : wares(own(talk.get(c.talk), name, only), rows, items, things);
+            StringBuilder stock = new StringBuilder();
+            String wares = rows == null ? "" : wares(own(talk.get(c.talk), name, only), rows, items, things, stock);
             Item twice = null;
             for (Item i : to) if (i.cat == PERSON && i.area == p.area && Math.abs(i.x - p.x) < 60 && Math.abs(i.z - p.z) < 60 && i.name.equals(name)) { twice = i; break; }
-            if (twice != null) { if (twice.wares.isEmpty()) { twice.wares = wares; twice.things.addAll(things); } continue; }
-            Item it = item(PERSON, c.npc, 0, p, p.x, p.z, name); it.wares = wares; it.things.addAll(things); to.add(it);
+            if (twice != null) { if (twice.wares.isEmpty()) { twice.wares = wares; twice.stock = stock.toString(); twice.things.addAll(things); } continue; }
+            Item it = item(PERSON, c.npc, 0, p, p.x, p.z, name); it.wares = wares; it.stock = stock.toString(); it.things.addAll(things); to.add(it);
         }
     }
 
@@ -297,7 +347,7 @@ final class ThorItems {
     static List<String> save(List<Item> items) {
         List<String> out = new ArrayList<>();
         for (Item i : items) out.add(i.lot + "\t" + i.flag + "\t" + i.area + "\t" + i.cat + "\t" + i.x + "\t" + i.z + "\t" + i.wa + "\t" + i.wx + "\t" + i.wz + "\t" + i.how + "\t"
-                + i.name.replace('\t', ' ') + "\t" + i.wares.replace('\t', ' ') + "\t" + i.y + "\t" + i.pics);
+                + i.name.replace('\t', ' ') + "\t" + i.wares.replace('\t', ' ') + "\t" + i.y + "\t" + i.pics + "\t" + i.stock);
         return out;
     }
     static List<Item> load(List<String> lines) {
@@ -307,7 +357,7 @@ final class ThorItems {
             try {
                 Item i = new Item(); i.lot = Integer.parseInt(p[0]); i.flag = Integer.parseInt(p[1]); i.area = Integer.parseInt(p[2]); i.cat = Integer.parseInt(p[3]);
                 i.x = Float.parseFloat(p[4]); i.z = Float.parseFloat(p[5]); i.wa = Integer.parseInt(p[6]); i.wx = Float.parseFloat(p[7]); i.wz = Float.parseFloat(p[8]);
-                i.how = Integer.parseInt(p[9]); i.name = p[10]; i.wares = p[11]; i.y = Float.parseFloat(p[12]); i.pics = p[13];
+                i.how = Integer.parseInt(p[9]); i.name = p[10]; i.wares = p[11]; i.y = Float.parseFloat(p[12]); i.pics = p[13]; i.stock = p[14];
                 if (i.cat >= 0 && i.cat < CATS.length) out.add(i);
             } catch (RuntimeException e) { /* a line cut short */ }
         }
