@@ -44,7 +44,8 @@ final class ThorPanel {
         itemPics.put(key, b); return b;
     }
     interface Host { void act(int action); void use(int box, int place); void select(int box, int place); void rest(int box); void release(); void learn(); void graphics(int preset); void fps(int cap); void frameGen(boolean on); void redraw(); void pickImage();
-        void test(boolean costs); void option(int i); void driver(boolean asterwake); void threads(boolean on); void lighter(); void cool(int i); void coolTest(); void coolFirst(int answer); }
+        void test(boolean costs); void option(int i); void driver(boolean asterwake); void threads(boolean on); void lighter(); void cool(int i); void coolTest(); void coolFirst(int answer); void effect(int i); }
+    ThorFx fx;
     boolean ask;   // the one question of the first start, in place of the pages
     ThorSpeed speed; ThorCool cool; String heat = ""; boolean driverOn, driverNow, threadsOn; String driverInfo = "";
 
@@ -84,8 +85,8 @@ final class ThorPanel {
     Bitmap picture;
 
     int tab;
-    private boolean editing, speedPage; private int view;   // of the lists: 0 quests, 1 bosses, 2 items, 3 places
-    private int edited = -1, openQuest = -1, openRegion = -1, openGroup = -1, openSpots = -1;
+    private boolean editing, speedPage; private int view;   // of the lists: 0 quests, 1 bosses, 2 items, 3 places, 4 paths
+    private int edited = -1, openQuest = -1, openRegion = -1, openGroup = -1, openSpots = -1, openPath = -1;
     final float[] scroll = new float[6]; private float reach;
     private float typed0; private String typed; private int typing;   // 1 a button's name, 2 a note, 3 a search of the map; the target in noteAt / edited
     private int noteAt; private boolean caps = true;
@@ -252,9 +253,9 @@ final class ThorPanel {
 
     private static final int TAB = 1, OFF = 2, ACT = 3, EDIT = 4, SLOTS = 5, ADD = 6, PICK = 7, RENAME = 8, LEFT = 9, RIGHT = 10, DELETE = 11, DONE = 12, ZOOM = 13, FOLLOW = 14, PIN = 15,
             PICTURE = 16, UNPIN = 17, SIDE = 18, QUEST = 19, STEP = 20, REGION = 21, BOSS = 22, GFX = 23, FPS = 24, GEN = 25, THEME = 26, TOGGLE = 27, NOTE = 28, NOTENEW = 29, NOTEDEL = 30,
-            KEY = 31, MAPAREA = 32, ORDER = 33, FITOFF = 34, REFIT = 35, CLEAR = 36, PAGE = 37, TEST = 38, OPTION = 39, DRIVER = 40, THREADS = 41, LIGHTER = 42, COOL = 43, COOLTEST = 44, BOX = 45, USEKEY = 46, ASK = 47, LEAD = 48, LEADOFF = 49, THING = 50, GROUP = 51, SPOT = 52, SPOTS = 53, LEFTONLY = 54,
-            LOOT = 55, LOOTCAT = 56, LOOTHIDE = 57, LOOTMARK = 58, LOOTFIND = 59, LOOTCLEAR = 60, LOOTSPOIL = 61, LOOTGRACE = 62;
-    private static final String[] TOGGLES = {"notes", "large", "hidebosses", "slim", "hidemap", "gamebars", "slowpouch", "wheel"};
+            KEY = 31, MAPAREA = 32, ORDER = 33, FITOFF = 34, REFIT = 35, CLEAR = 36, PAGE = 37, TEST = 38, OPTION = 39, DRIVER = 40, THREADS = 41, LIGHTER = 42, COOL = 43, COOLTEST = 44, BOX = 45, USEKEY = 46, ASK = 47, LEAD = 48, LEADOFF = 49, THING = 50, GROUP = 51, SPOT = 52, SPOTS = 53, LEFTONLY = 54, PATH = 55, STOP = 56, GOPATH = 57, SKIP = 58, MET = 59, FOLKS = 60, EFFECT = 61,
+            LOOT = 62, LOOTCAT = 63, LOOTHIDE = 64, LOOTMARK = 65, LOOTFIND = 66, LOOTCLEAR = 67, LOOTSPOIL = 68, LOOTGRACE = 69;
+    private static final String[] TOGGLES = {"notes", "large", "hidebosses", "slim", "hidemap", "gamebars", "slowpouch", "wheel", "people", "rest"};
 
     void draw(Canvas canvas, long now) {
         synchronized (store) {
@@ -287,7 +288,7 @@ final class ThorPanel {
         header("Run cooler?", "");
         float y = wrap("Lower temperatures and longer battery. Pick what matters most to you:", M + 8, TOP + 34, 33, c[5], w - 2 * M - 16, true), b = h - FOOT - 24;
         float foot = b - 62, gap = 16, tall = (foot - y - 2 * gap) / 3;
-        int some = 0, all = 0; for (ThorCool.Option o : cool.options) { if (ThorCool.chosen(o, 1)) some++; if (o.there()) all++; }
+        int some = 0, all = 0; for (ThorCool.Option o : cool.options) { if (ThorCool.chosen(o, 1)) some++; if (ThorCool.chosen(o, 2)) all++; }
         String[] s = {"Cooler and steady", "Coolest", "No thanks"};
         String[][] n = {{"Turns on " + some + " of the " + all + " cooling options.", "On a Thor Max: about 74\u00B0C, steady 30 fps"}, {"Turns on all " + all + " cooling options.", "On a Thor Max: low to mid 60s \u00B0C, but slight fps dips"}, {"Leaves them all off.", "Runs hotter and uses more battery"}};
         for (int i = 0; i < 3; i++, y += tall + gap) {
@@ -499,14 +500,15 @@ final class ThorPanel {
         int[] full = gear == null || gear.at[box] < 0 ? new int[0] : gear.full(box); int n = full.length, all = gear == null || n == 0 ? 0 : gear.of(box).length;
         boolean pulled = box == slideBox; float d = pulled ? slide : 0;
         if (n == 0) { slot(x, low, 1, box, 0, false, held(BOX, box)); zone(x - bw / 2, low - bh, x + bw / 2, low, BOX, box | 15 << 4); return; }
-        int side = box == ThorGear.ITEM || pulled ? Math.min(3, n - 1) : 0, here = at(full, box), near = Math.round(d);
+        int side = box == ThorGear.ITEM || box == ThorGear.SPELL || pulled ? Math.min(3, n - 1) : 0, here = at(full, box), near = Math.round(d);
         for (int far = side + 1; far >= 0; far--) for (int s = -1; s <= 1; s += 2) {   // the furthest first
             if (far == 0 && s == 1) continue;
             int k = near + s * far; float o = k - d; if (Math.abs(o) > side + 0.5f && far > 0) continue;
             int place = full[turn(here + k, n)]; float[] p = spot(o); float l = x + p[0] - bw * p[1] / 2, r = x + p[0] + bw * p[1] / 2;
             if (r < 0 || l > w) continue;
-            boolean chosen = far == 0; slot(x + p[0], low, p[1], box, gear.of(box)[place], !chosen, chosen && !pulled && (held(BOX, box | 15 << 4) || press != null && press.has(100 + box)));
-            if (!pulled) zone(l, low - bh * p[1], r, low, BOX, box | (chosen ? 15 : place) << 4);
+            float foot = box == ThorGear.SPELL ? low - bh + bh * p[1] : low;   // spells hang from the top, over the weapons
+            boolean chosen = far == 0; slot(x + p[0], foot, p[1], box, gear.of(box)[place], !chosen, chosen && !pulled && (held(BOX, box | 15 << 4) || press != null && press.has(100 + box)));
+            if (!pulled) zone(l, foot - bh * p[1], r, foot, BOX, box | (chosen ? 15 : place) << 4);
         }
     }
     /** One box: dark glass, a thin frame brighter above and below with a small point in the middle, and what it holds */
@@ -536,7 +538,7 @@ final class ThorPanel {
     private void box(float l, float t, float r, float b, Bitmap p) { box.set(l, t, r, b); g.drawBitmap(p, null, box, image); }
 
     boolean resting(int box) { return down != null && down.id == BOX && (down.arg & 15) == box && down.arg >> 4 == 15 && slideBox < 0; }
-    /** A finger on the quick slots: a tap uses, a pull to the side picks, resting holds the button */
+    /** A finger on the quick slots: a tap uses an item or a spell and changes a weapon, a pull to the side picks, resting charges a spell */
     private void slots(int action, float x) {
         int box = down.arg & 15, place = down.arg >> 4;
         if (action == 2) {
@@ -665,14 +667,16 @@ final class ThorPanel {
             if (p != chosen && (p.kind == ThorStore.PIN_GRACE && graces || p.kind == ThorStore.PIN_BOSS && bosses)) continue;
             float x = sx(p.x), y = sy(p.z, end);
             if (x < -40 || x > w + 40 || y < -40 || y > end + 40) continue;
-            int k = p.kind == ThorStore.PIN_GRACE ? GRACE : p.kind == ThorStore.PIN_BOSS ? HP : p.kind == ThorStore.PIN_DEATH ? DEATH : MINE;
+            int k = p.kind == ThorStore.PIN_GRACE ? GRACE : p.kind == ThorStore.PIN_BOSS ? HP : p.kind == ThorStore.PIN_DEATH ? DEATH : p.kind == ThorStore.PIN_FOLK ? FOLK : MINE;
             float r = p == chosen ? 21 : 15;
             if (p.kind == ThorStore.PIN_DEATH && piece(ThorHudArt.DROPPED, x, y, p == chosen ? 74 : 58)) continue;
             if (p.kind == ThorStore.PIN_GRACE && piece(ThorHudArt.GRACE, x, y, p == chosen ? 78 : 60)) continue;
             fill.setColor(0xFF000000); g.drawCircle(x, y, r + 4, fill); fill.setColor(k); g.drawCircle(x, y, r, fill);
             if (p.kind == ThorStore.PIN_DEATH) { fill.setColor(0xFF000000); g.drawCircle(x, y, r * 0.45f, fill); }
         }
-        ThorStore.Lead lead = store.lead;
+        if (place != null && place.area == mapArea) for (ThorStore.Person q : store.around(place.area, place.x, place.z)) circle(q, end);
+        ThorStore.Lead lead = store.lead; ThorStore.Path path = store.following();
+        if (path != null) route(path, end);
         lead = follow_(lead);
         if (lead != null && lead.area == mapArea) guide(lead, end);
         if (place != null && place.area == mapArea) arrow(sx(place.x), sy(place.z, end));
@@ -684,9 +688,10 @@ final class ThorPanel {
         disc(x, t, ThorIcons.PLUS, ZOOM, 1, false); disc(x, t + 108, ThorIcons.MINUS, ZOOM, 0, false); disc(x, t + 216, ThorIcons.LOCK, FOLLOW, 0, follow); disc(x, t + 324, ThorIcons.PIN, PIN, 0, false);
         disc(x, t + 432, ThorIcons.LAYERS, MAPAREA, mapArea == 60 ? 62 : mapArea == 62 ? 61 : 60, false);
         if (!real) disc(x, t + 540, ThorIcons.PICTURE, PICTURE, 0, pic);
-        button(side + 16, end - (chosen != null || chosenItem != null || store.num("dropped", 0) > 0 ? 200 : 96), side + 236, end - (chosen != null || chosenItem != null || store.num("dropped", 0) > 0 ? 120 : 16), query.isEmpty() ? "Show" : "Search on", null, LOOT, 0, lootOpen || !query.isEmpty());
+        float foot = store.following() != null ? 180 : chosen != null || chosenItem != null || person != null || store.lead != null || store.num("dropped", 0) > 0 ? 120 : 16;
+        button(side + 16, end - foot - 80, side + 236, end - foot, query.isEmpty() ? "Show" : "Search on", null, LOOT, 0, lootOpen || !query.isEmpty());
         if (lootOpen) filters();
-        else if (!lootState.isEmpty()) write(lootState, side + 252, end - (chosen != null || chosenItem != null || store.num("dropped", 0) > 0 ? 150 : 46), 26, c[6], 0, false, w - side - 420);
+        else if (!lootState.isEmpty()) write(lootState, side + 252, end - foot - 30, 26, c[6], 0, false, w - side - 420);
         int lost = store.num("dropped", 0);
         if (chosenItem != null) {
             boolean got = found(chosenItem), auto = flags != null && flags.contains(chosenItem.flag);
@@ -704,11 +709,21 @@ final class ThorPanel {
             card(side + 16, end - 104, w - side - 150, end - 16, edge, c[1], false);
             write(chosen.name, side + 40, end - 49, 32, c[5], 0, false, w - 2 * side - 620);
             button(w - side - 540, end - 94, w - side - 340, end - 26, "Lead me", null, LEAD, 0, false); button(w - side - 330, end - 94, w - side - 160, end - 26, "Remove", null, UNPIN, 0, false);
+        } else if (person != null && store.around(mapArea, place == null ? 0 : place.x, place == null ? 0 : place.z).contains(person)) {
+            card(side + 16, end - 112, w - side - 150, end - 16, edge, c[1], false);
+            write(person.hint(), side + 40, end - 70, 31, person.in ? warmth(person.off(place)) : c[5], 0, false, w - 2 * side - 610); write(person.in ? nearness(person, place) : "You left the circle", side + 40, end - 33, 28, c[6], 0, false, w - 2 * side - 610);
+            button(w - side - 330, end - 98, w - side - 160, end - 30, "Hide", null, MET, 0, false); if (person.in) button(w - side - 520, end - 98, w - side - 340, end - 30, "Found", null, MET, 1, false);
         } else if (lead != null) {
             card(side + 16, end - 112, w - side - 150, end - 16, edge, c[1], false);
             icon(ThorIcons.LOCK, side + 62, end - 64, 56, GRACE, SOLID, 0);
-            write(lead.name, side + 104, end - 70, 32, c[4], 0, true, w - 2 * side - 520); write(leadWords(lead), side + 104, end - 33, 29, c[5], 0, false, w - 2 * side - 520);
-            zone(side + 16, end - 112, w - side - 350, end - 16, LEAD, 3 << 20);
+            float more = path != null ? 700 : 520;
+            write(lead.name, side + 104, end - 70, 32, c[4], 0, true, w - 2 * side - more); write(leadWords(lead), side + 104, end - 33, 29, c[5], 0, false, w - 2 * side - more);
+            zone(side + 16, end - 112, w - side - more + 170, end - 16, LEAD, 3 << 20);
+            if (path != null) {
+                button(w - side - 510, end - 98, w - side - 340, end - 30, lead.flag < 0 ? "Done" : "Skip", null, SKIP, 0, false);
+                int k = store.next(path, flags); String s = path.name + "   " + (k + 1) + " / " + path.stops.size(); face(27, false); float wide = Math.min(620, text.measureText(s)) + 40;
+                card(side + 16, end - 172, side + 16 + wide, end - 120, edge, c[1], false); write(s, side + 36, end - 137, 27, c[6], 0, false, 620);
+            }
             button(w - side - 330, end - 98, w - side - 160, end - 30, "Stop", null, LEADOFF, 0, false);
         } else if (lost > 0) {
             String words = "Dropped runes: " + commas(lost); face(29, false); float wide = text.measureText(words) + 48;
@@ -758,14 +773,17 @@ final class ThorPanel {
         ThorItems.Item i = led();
         if (i == null) return lead;
         if (i.cat != ThorItems.PLACE && i.cat != ThorItems.PERSON && found(i)) { store.lead(null); return null; }
+        lead.y = lead.block == 0 ? i.y : Float.NaN;
         if (place == null || place.area != i.area || lead.area == i.area) return lead;
-        ThorStore.Lead in = new ThorStore.Lead(); in.area = i.area; in.x = i.x; in.z = i.z; in.name = lead.name;
+        ThorStore.Lead in = new ThorStore.Lead(); in.area = i.area; in.x = i.x; in.z = i.z; in.y = i.y; in.name = lead.name;
         return in;
     }
     private void leadTo(ThorItems.Item i) {
         ThorStore.Lead l = new ThorStore.Lead(); l.name = title(i);
         boolean outside = i.wa != 0 && i.wa != i.area;   // a dungeon's spot, with its place on the world's map
         l.area = outside ? i.wa : i.area; l.x = outside ? i.wx : i.x; l.z = outside ? i.wz : i.z; l.block = outside ? i.area : 0;
+        l.y = outside ? Float.NaN : i.y;
+        store.put("path", "");   // the player's own pick: the path rests
         store.lead(l); store.put("leaditem", i.key()); show(l);
     }
     /** The closest grace on the player's map that has not been lit */
@@ -1084,9 +1102,25 @@ final class ThorPanel {
         }
         return y + 24;
     }
-    private float inside(int i, float y, float top, float end) { return view == 1 ? foes(i, y, top, end) : view == 2 ? things(i, y, top, end) : view == 3 ? spots(i, y, top, end) : steps(i, y, top, end); }
-    private static final String[] VIEWS = {"Quests", "Bosses", "Items", "Places"};
-    private static final int[] LISTS = {QUEST, REGION, GROUP, SPOTS};
+    private float stops(int i, float y, float top, float end) {
+        ThorStore.Path a = store.paths.get(i); boolean on = store.following() == a; boolean[] d = store.done(a, flags); int n = -1; for (int k = d.length - 1; k >= 0; k--) if (!d[k]) n = k;
+        if (seen(y, y + 40, top, end)) write(a.note, M + 24, y + 28, 28, c[6], 0, false, w - 2 * M - 48);
+        y += 50;
+        if (seen(y, y + 78, top, end)) button(M + 24, y, w - M - 24, y + 72, n < 0 ? "All done" : on ? "Stop following" : n > 0 ? "Follow from here" : "Follow this path", null, GOPATH, i, on);
+        y += 92; float tall = line(false);
+        for (int k = 0; k < d.length; k++) {
+            ThorStore.Stop s = a.stops.get(k); boolean boss = s.flag > 0;
+            if (seen(y, y + tall, top, end)) {
+                if (k == n) rect(M + 8, y + 2, M + 13, y + tall - 14, 0, GRACE);   // the next one
+                tick(y, boss ? !d[k] && store.on("hidebosses", false) ? "Beat a boss" : "Beat " + s.name : s.flag < 0 ? "Speak to " + s.name : s.name, null, d[k], STOP, i << 8 | k, top, end);
+            }
+            y += tall;
+        }
+        return y + 24;
+    }
+    private float inside(int i, float y, float top, float end) { return view == 4 ? stops(i, y, top, end) : view == 1 ? foes(i, y, top, end) : view == 2 ? things(i, y, top, end) : view == 3 ? spots(i, y, top, end) : steps(i, y, top, end); }
+    private static final String[] VIEWS = {"Quests", "Bosses", "Items", "Places", "Paths"};
+    private static final int[] LISTS = {QUEST, REGION, GROUP, SPOTS, PATH}, ORDERED = {4, 0, 1, 2, 3};
 
     private void quests(float end) {
         String l = "", r = "";
@@ -1098,16 +1132,18 @@ final class ThorPanel {
         } else if (view == 2) {
             int all = 0, n = 0; for (ThorStore.Group x : store.collect) for (ThorStore.Thing q : x.things) { all++; if (store.has(q)) n++; }
             l = "Found " + n + " / " + all + ", ticked from your bag";
+        } else if (view == 4) { ThorStore.Path a = store.following(); l = a == null ? "Pick one and the map leads you from stop to stop" : "Following: " + a.name;
         } else l = "Tick these yourself. The round button leads you there";
         write(l, M + 8, TOP + 26, 28, c[6], 0, false, r.isEmpty() ? w - 2 * M - 260 : (w - 2 * M) / 2 - 20);
         if (!r.isEmpty()) write(r, w - M - 8, TOP + 26, 28, c[6], 2, false, (w - 2 * M) / 2 - 20);
         float top = TOP + 42, y = top - scroll[QUESTS]; end -= 8;
         g.save(); g.clipRect(0, top, w, end);
-        int size = view == 1 ? store.regions.size() : view == 2 ? store.collect.size() : view == 3 ? store.places.size() : store.quests.size(), now = view == 1 ? openRegion : view == 2 ? openGroup : view == 3 ? openSpots : openQuest;
+        int size = view == 4 ? store.paths.size() : view == 1 ? store.regions.size() : view == 2 ? store.collect.size() : view == 3 ? store.places.size() : store.quests.size(), now = view == 4 ? openPath : view == 1 ? openRegion : view == 2 ? openGroup : view == 3 ? openSpots : openQuest;
         for (int i = 0; i < size; i++) {
             boolean open = now == i;
             int n = 0, of; String name;
-            if (view == 1) { ThorStore.Region x = store.regions.get(i); name = x.name; of = x.bosses.size(); for (ThorStore.Boss b : x.bosses) if (beaten(b.flag)) n++; }
+            if (view == 4) { ThorStore.Path x = store.paths.get(i); name = x.name; of = x.stops.size(); for (boolean q : store.done(x, flags)) if (q) n++; }
+            else if (view == 1) { ThorStore.Region x = store.regions.get(i); name = x.name; of = x.bosses.size(); for (ThorStore.Boss b : x.bosses) if (beaten(b.flag)) n++; }
             else if (view == 2) { ThorStore.Group x = store.collect.get(i); name = x.name; of = x.things.size(); for (ThorStore.Thing q : x.things) if (store.has(q)) n++; }
             else if (view == 3) { ThorStore.Spots x = store.places.get(i); name = x.name; of = x.list.size(); for (ThorStore.Spot q : x.list) if (store.ticks.contains(q.key())) n++; }
             else { ThorStore.Quest q = store.quests.get(i); name = q.name; of = q.steps.size(); for (int k = 0; k < of; k++) if (done(q, k)) n++; }
@@ -1121,8 +1157,8 @@ final class ThorPanel {
         reach = Math.max(0, y + scroll[QUESTS] - end + 10);
         zone(0, 0, w, top, 0, 1);   // covers what scrolled under the header
         header(VIEWS[view], "");
-        float wide = Math.min(170, (w - 2 * M) * 0.155f);
-        for (int i = 0; i < 4; i++) { float x = w - M - (4 - i) * wide - (3 - i) * 10; button(x, 30, x + wide, 92, VIEWS[i], null, SIDE, i, view == i); }
+        float wide = Math.min(170, (w - 2 * M) * 0.142f);
+        for (int i = 0; i < 5; i++) { float x = w - M - (5 - i) * wide - (4 - i) * 10; int v = ORDERED[i]; button(x, 30, x + wide, 92, VIEWS[v], null, SIDE, v, view == v); }
         if (view == 2) { boolean on = store.on("itemsleft", false), p = held(LEFTONLY, 0); write("Missing only", w - M - 8, TOP + 26, 28, on || p ? c[4] : c[6], 2, on, 0); icon(ThorIcons.TICK, w - M - 214, TOP + 16, 34, on ? c[4] : edge, on ? SOLID : BARE, 0); zone(w - M - 250, TOP - 14, w, TOP + 42, LEFTONLY, 0); }
     }
 
@@ -1149,13 +1185,14 @@ final class ThorPanel {
         y = head("Theme", y);
         y = choices(THEMES, THEME, store.num("theme", 0), y, 3);
         y = head("Second screen", y);
-        String[] s = {"Notes page", "Larger text", "Hide names of bosses you have not beaten", "Smaller status, bigger buttons", "Hide map areas I have not walked through", "Bars, icons and item pictures from the game", "Slower pouch buttons, if one also swaps your item", "Quick slots on Home (off: the old buttons)"}; boolean[] or = {true, false, false, false, false, true, false, true};
+        String[] s = {"Notes page", "Larger text", "Hide names of bosses you have not beaten", "Smaller status, bigger buttons", "Hide map areas I have not walked through", "Bars, icons and item pictures from the game", "Slower pouch buttons, if one also swaps your item", "Quick slots on Home (off: the old buttons)", "Circles on the map for people worth finding", "Go dark after a minute without a touch"}; boolean[] or = {true, false, false, false, false, true, false, true, true, false};
         for (int i = 0; i < s.length; i++) y = tick(y, s[i], null, store.on(TOGGLES[i], or[i]), TOGGLE, i, TOP, end);
         y += 10;
         y = head("Button that uses items in the game", y);
         y = choices(new String[] {"Y (normal)", "X", "A", "B"}, USEKEY, store.num("usekey", 0), y, 4);
         button(M, y, w - M, y + 78, "Wrong pouch names? Tap to shuffle", null, ORDER, 0, false); y += 90;
         button(M, y, w - M, y + 78, "Clear dropped runes", null, CLEAR, 0, false); y += 90;
+        if (store.num("dropped", 0) > 0 || !store.gained.isEmpty()) y = wrap("Dropped " + commas(store.num("dropped", 0)) + (store.num("one-kill", 0) == 1 ? ", as much as one enemy gave" : "") + (store.gained.isEmpty() ? ". No runes since" : ". Since then " + store.gained), M + 8, y + 24, 28, c[6], w - 2 * M - 16, true);
         if (picture != null) { button(M, y, w - M, y + 78, "Line up the map picture again", null, REFIT, 0, false); y += 90; }
         y = head("Game data", y);
         y = wrap(check, M + 8, y + 28, 28, c[6], w - 2 * M - 16, true);
@@ -1190,7 +1227,13 @@ final class ThorPanel {
         }
         if (!busy) {
             if (!cool.status.isEmpty()) y = wrap(cool.status, M + 8, y + 30, 28, c[6], room, true) - 4;
-            y += 6; button(M, y, w - M, y + 96, "Measure and keep what saves power", "about 5 minutes, unplugged", COOLTEST, 0, false); y += 110;
+            y += 6; button(M, y, w - M, y + 96, "Measure and keep what saves power", "about 7 minutes, unplugged", COOLTEST, 0, false); y += 110;
+        }
+        if (fx != null) {
+            y = head("Switch effects off", y);
+            if (!fx.problem.isEmpty()) y = wrap(fx.problem, M + 8, y + 26, 28, c[6], room, true) - 4;
+            for (int i = 0; i < fx.effects.length; i++) { ThorFx.Effect e = fx.effects[i]; y = tick(y, e.name, e.state.isEmpty() ? e.note.isEmpty() ? "On in the game" : e.note : e.state, store.on("fx-" + e.key, false), EFFECT, i, TOP, end); }
+            y += 8;
         }
         y = head("Speed options", y);
         for (int i = 0; i < speed.options.length; i++) {
@@ -1244,9 +1287,21 @@ final class ThorPanel {
         pen.setStyle(Paint.Style.STROKE); pen.setStrokeCap(Paint.Cap.ROUND); pen.setStrokeWidth(3.2f); pen.setColor(color);
         if (points > 0) g.drawLines(lines, 0, points, pen);
     }
+    private boolean folks; ThorFolk folk;
+    /** Who the game has around the player: names are known for people worth finding, the others are numbers */
+    private void folks(float end) {
+        float y = TOP; card(M, y, w - M, end - 14, edge, c[1], false);
+        write("Characters near you", M + 24, y + 46, 32, c[5], 0, false, w - 2 * M - 48); write(folk == null ? "Not started" : folk.state, M + 24, y + 86, 27, folk != null && folk.sure() ? FOLK : c[6], 0, false, w - 2 * M - 48);
+        y += 140; List<ThorFolk.Near> l = folk == null ? new ArrayList<ThorFolk.Near>() : folk.near; if (l.isEmpty()) write("Nobody yet", M + 24, y, 29, c[6], 0, false, 0);
+        for (ThorFolk.Near n : l) {
+            if (y > end - 34) break; int k = n.name != null ? FOLK : c[5];
+            write(n.name != null ? n.name : "Number " + n.id, M + 24, y, 29, n.dead() ? c[6] : k, 0, false, w * 0.36f); write(Math.round(n.d) + " m", w * 0.54f, y, 29, c[5], 2, false, 0);
+            write(Math.abs(n.up) < 1.5f ? "level with you" : Math.round(Math.abs(n.up)) + " m " + (n.up > 0 ? "above" : "below"), w * 0.57f, y, 29, c[6], 0, false, w * 0.2f); write(n.dead() ? "dead" : n.hp + " HP", w - M - 24, y, 29, c[6], 2, false, 0); y += 44;
+        }
+    }
     private void stats(float end) {
         ThorStats s = stats; ThorStats.Now n = s.now;
-        header("Diagnostics", session.isEmpty() ? "" : "Playing " + session);
+        header("Diagnostics", ""); pair("Speed", "People", FOLKS, folks); if (folks) { folks(end); return; }
         float gap = 12, all = w - 2 * M, third = (all - 2 * gap) / 3, half = (all - gap) / 2, y = TOP, tall = 186;
         int low = s.low(), goal = cap > 0 ? cap : 60;
         figure(M, M + third, y, y + tall, "Frame rate", s.rate < 0 ? "--" : String.valueOf(Math.round(s.rate)), "fps", low < 0 ? "Waiting for the game" : "Lowest in a minute " + low, c[4]);
@@ -1274,6 +1329,7 @@ final class ThorPanel {
             }
         }
         List<String> f = new ArrayList<>();
+        if (!session.isEmpty()) { f.add("Playing"); f.add(session); }
         f.add("Power"); f.add(n.plugged ? "Charging" : s.watts > 0 ? String.format(Locale.US, "%.1f W", s.watts) : "--");
         f.add("Battery"); f.add(n.level < 0 ? "--" : n.level + "%" + (n.battery > 0 ? ", " + n.battery + "\u00B0C" : ""));
         String left = s.left(); if (!left.isEmpty() && !n.plugged) { f.add("Time left"); f.add(left); }
@@ -1281,7 +1337,7 @@ final class ThorPanel {
         if (n.busy >= 0) { f.add("CPU use"); f.add(String.format(Locale.US, "%.1f cores", n.busy)); }
         if (n.gpuMhz > 0) { f.add("GPU speed"); f.add(n.gpuMhz + " MHz"); }
         f.add("Frame rate cap"); f.add(cap > 0 ? String.valueOf(cap) : "60");
-        int on = 0, there = 0; for (ThorCool.Option o : cool.options) if (o.there()) { there++; if (store.on("cool-" + o.key, false)) on++; }
+        int on = 0, there = 0; for (ThorCool.Option o : cool.options) if (o.there()) { if (ThorCool.chosen(o, 2)) there++; if (store.on("cool-" + o.key, false)) on++; }
         f.add("Cooler running"); f.add(on + " of " + there + " on");
         float line = Math.min(54, (b - y - 20) / (f.size() / 2)), size = Math.min(29, line * 0.74f), at = y + (b - y - line * (f.size() / 2)) / 2;
         for (int i = 0; i < f.size(); i += 2, at += line) { write(f.get(i), x + 22, at + line / 2 + size * 0.36f, size, c[6], 0, false, half * 0.5f); write(f.get(i + 1), w - M - 22, at + line / 2 + size * 0.36f, size, c[5], 2, false, half * 0.48f); }
@@ -1445,13 +1501,20 @@ final class ThorPanel {
             case SPOT: toggle(store.places.get(a >> 8).list.get(a & 255).key()); break;
             case LEFTONLY: store.put("itemsleft", store.on("itemsleft", false) ? 0 : 1); break;
             case LEAD: if (a == 1 << 24) { if (chosenItem != null) { leadTo(chosenItem); chosenItem = null; } } else lead(a); break;
-            case LEADOFF: store.lead(null); break;
+            case EFFECT: host.effect(a); break;
+            case FOLKS: folks = a == 1; break;
+            case LEADOFF: store.follow(null, null); break;
+            case MET: if (person != null) { if (a == 1) store.found(person, place); else store.meet(person); } person = null; break;
+            case PATH: openPath = openPath == a ? -1 : a; break;
+            case STOP: { ThorStore.Path q = store.paths.get(a >> 8); if (store.done(q, flags)[a & 255]) store.untick(q, a & 255); else store.spoke(q, a & 255, null); if (store.following() == q) store.along(null, flags); break; }
+            case GOPATH: { ThorStore.Path q = store.paths.get(a); if (store.following() == q) { store.follow(null, null); break; } if (store.next(q, flags) < 0) break; store.follow(q, flags); show(store.lead); break; }
+            case SKIP: { ThorStore.Path q = store.following(); if (q != null) { int k = store.next(q, flags); if (k >= 0) store.spoke(q, k, place); store.follow(store.next(q, flags) < 0 ? null : q, flags); if (store.lead != null) show(store.lead); } break; }
             case GFX: if (!testing()) host.graphics(3 - a); break;
             case FPS: if (!testing()) host.fps(CAPS[a]); break;
             case GEN: host.frameGen(a == 1); break;
             case THEME: store.put("theme", a); break;
             case USEKEY: store.put("usekey", a); break;
-            case TOGGLE: store.put(TOGGLES[a], store.on(TOGGLES[a], a == 0 || a == 5 || a == 7) ? 0 : 1); break;
+            case TOGGLE: store.put(TOGGLES[a], store.on(TOGGLES[a], a == 0 || a == 5 || a >= 7) ? 0 : 1); break;
             case ORDER: store.put("pouch", (store.num("pouch", 0) + 1) % ORDERS.length); tab = HOME; break;
             case CLEAR: store.put("dropped", 0); store.clearDeath(); break;
             case PAGE: speedPage = a == 1; scroll[SETTINGS] = 0; break;
@@ -1480,6 +1543,7 @@ final class ThorPanel {
         } else if (a >> 20 == 2) { ThorStore.Spot s = store.places.get(i).list.get(k); l.area = s.area; l.x = s.x; l.z = s.z; l.name = s.name; }
         else if (a >> 20 == 3) { if (store.lead != null) show(store.lead); return; }
         else { if (chosen == null) return; l.area = mapArea; l.x = chosen.x; l.z = chosen.z; l.name = chosen.name; }
+        store.put("path", "");   // the player's own pick: the path rests
         show(l);
     }
     private void show(ThorStore.Lead l) {
@@ -1495,8 +1559,49 @@ final class ThorPanel {
         if (l.block != 0 && place.block == l.block) return "You are in the right place";
         if (place.area != l.area) return "Not on the map you are on. Look at: " + areaName(l.area);
         double dx = l.x - place.x, dz = l.z - place.z, d = Math.hypot(dx, dz);
-        if (d < (l.rough ? 150 : 25)) return (l.rough ? "Around here somewhere" : "You are there") + height(led());
-        return (l.rough ? "About " : "") + commas((int) (l.rough ? Math.round(d / 50) * 50 : Math.round(d / 10) * 10)) + " m " + WINDS[(int) Math.round(Math.atan2(dx, dz) / Math.PI * 4 + 8) % 8] + (l.block != 0 ? ", then inside" : "") + height(led());
+        float up = l.y - place.y; String high = Float.isNaN(up) || Math.abs(up) < 3 ? "" : ", " + Math.round(Math.abs(up)) + " m " + (up > 0 ? "above you" : "below you");
+        if (l.flag < 0 && !high.isEmpty() && d < 40) return Math.round(d) + " m " + WINDS[(int) Math.round(Math.atan2(dx, dz) / Math.PI * 4 + 8) % 8] + high;
+        if (l.flag < 0 && d < (l.rough ? 150 : 40)) return l.rough ? "Somewhere around here" : Float.isNaN(l.y) ? "They should be right here" : d < 6 ? "Right here" : Math.round(d) + " m " + WINDS[(int) Math.round(Math.atan2(dx, dz) / Math.PI * 4 + 8) % 8];
+        if (d < (l.rough ? 150 : 25)) return l.rough ? "Around here somewhere" : "You are there";
+        return (l.rough ? "About " : "") + commas((int) (l.rough ? Math.round(d / 50) * 50 : Math.round(d / 10) * 10)) + " m " + WINDS[(int) Math.round(Math.atan2(dx, dz) / Math.PI * 4 + 8) % 8] + (l.block != 0 ? ", then inside" : high);
+    }
+    private static final int FOLK = 0xFF8FD3B6; private ThorStore.Person person;   // the circle that was tapped
+    private static final int[] WARMTH = {0xFF3FD46A, 0xFFA6DB4A, 0xFFF2D35A, 0xFFF5933C, 0xFFEF4A3A}; private static final float[] AWAY = {8, 22, 45, 80, 130};
+    /** From red, far off, to green, right there; blue where only the area is known */
+    static int warmth(double d) {
+        if (d < 0) return 0xFF86B6F2; if (d <= AWAY[0]) return WARMTH[0];
+        for (int i = 1; i < AWAY.length; i++) if (d < AWAY[i]) return mix(WARMTH[i - 1], WARMTH[i], (float) ((AWAY[i] - d) / (AWAY[i] - AWAY[i - 1])));
+        return WARMTH[4];
+    }
+    /** The same in words, and whether to look up or down once near */
+    static String nearness(ThorStore.Person q, ThorData.Place p) {
+        double d = q.off(p); if (d < 0) return "Look around inside the circle"; float up = q.up(p);
+        String s = d < 12 ? "Very close" : d < 33 ? "Close" : d < 62 ? "Getting close" : d < 105 ? "Not close yet" : "Far";
+        return d < 62 && Math.abs(up) > 4 ? s + (up > 0 ? ". They are higher up" : ". They are lower down") : s;
+    }
+    /** Someone is somewhere in here */
+    private void circle(ThorStore.Person q, float end) {
+        float x = sx(q.cx), y = sy(q.cz, end), r = Math.max(34, q.r * zoom); boolean p = q == person; int k = q.in ? warmth(q.off(place)) : 0xFF8A8A86;   // grey once left
+        fill.setColor(k & 0xFFFFFF | (p ? 0x60000000 : q.in ? 0x46000000 : 0x1C000000)); g.drawCircle(x, y, r, fill);
+        int n = Math.max(14, Math.min(60, (int) (r * 0.32f)));
+        for (int i = 0; i < n; i++) { float a = x + (float) Math.cos(2 * Math.PI * i / n) * r, b = y + (float) Math.sin(2 * Math.PI * i / n) * r; fill.setColor(0xFF000000); g.drawCircle(a, b, 5.5f, fill); fill.setColor(k); g.drawCircle(a, b, 3.8f, fill); }
+        write("?", x, y + 14, 40, 0xFF000000, 1, true, 0); write("?", x, y + 12, 38, k, 1, true, 0);
+    }
+    /** The path being followed: a line through its stops on this map, faint where it is done. Not over the leaps a gate or a lift makes */
+    private void route(ThorStore.Path a, float end) {
+        boolean[] d = store.done(a, flags);
+        for (int k = 1; k < d.length; k++) {
+            ThorStore.Stop s = a.stops.get(k - 1), e = a.stops.get(k); if (s.area != mapArea || e.area != mapArea) continue;
+            double m = Math.hypot(e.x - s.x, e.z - s.z); if (m > 1700 || m < 1) continue;
+            float x = sx(s.x), y = sy(s.z, end), long_ = (float) (m * zoom);
+            g.save(); g.translate(x, y); g.rotate((float) Math.toDegrees(Math.atan2(sy(e.z, end) - y, sx(e.x) - x)));
+            rect(0, -5, long_, 5, 0, d[k] ? 0x30000000 : 0x90000000); rect(0, -3, long_, 3, 0, GRACE & 0xFFFFFF | (d[k] ? 0x40000000 : 0xC0000000)); g.restore();
+        }
+        for (int k = 0; k < d.length; k++) {
+            ThorStore.Stop s = a.stops.get(k); if (s.area != mapArea) continue;
+            float x = sx(s.x), y = sy(s.z, end); if (x < -20 || x > w + 20 || y < -20 || y > end + 20) continue;
+            float q = s.flag > 0 ? 12 : 8; fill.setColor(0xFF000000); g.drawCircle(x, y, q + 3, fill); fill.setColor(d[k] ? c[6] : s.flag > 0 ? HP : s.flag < 0 ? FOLK : GRACE); g.drawCircle(x, y, q, fill);
+        }
     }
     /** The way there: dots from the player, a ring where it is, an arrow at the edge while it is out of sight */
     private void guide(ThorStore.Lead l, float end) {
@@ -1531,6 +1636,7 @@ final class ThorPanel {
             double d = Math.hypot(sx(p[0]) - x, sy(p[1], low() - 10) - y); if (d < near) { near = d; chosenItem = i; }
         }
         for (ThorStore.Pin p : store.area(mapArea).pins) { double d = Math.hypot(sx(p.x) - x, sy(p.z, low() - 10) - y); if (d < near) { near = d; chosen = p; chosenItem = null; } }
+        person = null; if (chosen == null && chosenItem == null && place != null && place.area == mapArea) for (ThorStore.Person q : store.around(place.area, place.x, place.z)) if (Math.hypot(sx(q.cx) - x, sy(q.cz, low() - 10) - y) < Math.max(40, q.r * zoom)) person = q;
     }
     private void here(boolean yes) {
         if (!yes) { fitStep = 0; return; }

@@ -1,0 +1,226 @@
+# Paths for the second screen, put together for it from the places in places.tsv's source. "= name, note", then a stop each: a boss's flag (0: a place, -1: someone to talk to), name, map layer, metres east, metres north, 1 when only roughly known
+= Main story	Base game. Two Great Runes open the capital
+-1	White Mask Varre	60	10735	9153	0
+-1	Merchant Kalé	60	10692	9302	0
+0	Gatefront	60	10785	9586	0
+-1	Sorceress Sellen	60	11284	9246	0
+-1	Knight Bernahl	60	10734	9812	0
+-1	Iron Fist Alexander	60	11025	9984	1
+-1	Roderika	60	10525	9736	0
+0	Castleward Tunnel	60	10411	9726	0
+10000850	Margit, the Fell Omen	60	10339	9681	0
+0	Stormveil Main Gate	60	10282	9720	0
+-1	Sorcerer Rogier	60	10106	9810	1
+0	Liftside Chamber	60	10096	9940	0
+-1	Nepheli Loux	60	10179	10016	1
+10000800	Godrick the Grafted	60	10137	10055	0
+-1	Hyetta	60	9987	10183	0
+-1	Thops	60	9987	10183	1
+0	Liurnia Lake Shore	60	9764	10358	0
+-1	Rya	60	9376	10777	1
+-1	Blackguard Big Boggart	60	9303	10980	0
+0	Academy Gate Town	60	9431	11177	0
+0	South Raya Lucaria Gate	60	9076	11449	0
+0	Main Academy Gate	60	8867	11753	0
+0	Schoolhouse Classroom	60	8986	11545	0
+14000850	Red Wolf of Radagon	60	9009	11492	0
+14000800	Rennala, Queen of the Full Moon	60	8894	11687	0
+0	Liurnia Highway North	60	9981	10721	0
+-1	Miriel, Pastor of Vows	60	9416	11788	0
+0	Bellum Church	60	9225	12458	0
+0	Grand Lift of Dectus	60	9712	12741	0
+0	Altus Plateau	60	9766	12892	0
+0	Altus Highway Junction	60	10077	13060	0
+0	Outer Wall Battleground	60	10950	13488	0
+1045520800	Draconic Tree Sentinel	60	11466	13237	0
+0	East Capital Rampart	60	11501	13106	0
+0	Avenue Balcony	60	11354	13002	0
+0	West Capital Rampart	60	11324	12912	0
+11000850	Godfrey, First Elden Lord	60	11404	12806	0
+0	Queen's Bedchamber	60	11491	12875	0
+11000800	Morgott, the Omen King	60	11593	12778	0
+0	Forbidden Lands	60	12092	13019	0
+0	Grand Lift of Rold	60	12547	13480	0
+0	Zamor Ruins	60	12623	13667	0
+0	Giants' Gravepost	60	13262	13888	0
+0	Foot of the Forge	60	13233	13520	0
+1252520800	Fire Giant	60	13432	13348	0
+0	Forge of the Giants	60	13795	13566	0
+0	Crumbling Beast Grave	60	15630	11842	0
+0	Dragon Temple	60	15452	12077	0
+13000850	Godskin Duo	60	15548	12097	0
+0	Dragon Temple Rooftop	60	15615	12281	0
+0	Beside the Great Bridge	60	15583	12175	0
+13000800	Maliketh, the Black Blade	60	15755	12059	0
+0	Leyndell, Capital of Ash	60	11403	13065	0
+11050850	Sir Gideon Ofnir, the All-Knowing	60	11404	12806	0
+11050800	Godfrey, First Elden Lord	60	11593	12778	0
+19000800	Radagon of the Golden Order	60	11703	12594	0
+= Weeping Peninsula	A good first detour, south of Limgrave
+-1	Irina	60	11375	8698	0
+0	Castle Morne Rampart	60	11341	8346	0
+0	Castle Morne Lift	60	11118	7932	0
+0	Behind the Castle	60	11040	7821	0
+0	Beside the Rampart Gaol	60	11021	7776	0
+1043300800	Leonine Misbegotten	60	10974	7663	0
+= Caelid and Radahn	The festival starts once you reach Altus or follow Ranni
+0	Rotview Balcony	60	11869	10165	0
+0	Fort Gael North	60	11909	9907	0
+0	Caelid Highway South	60	12190	9497	0
+-1	Gowry	60	12654	9929	1
+-1	Millicent	60	12814	9859	0
+0	Impassable Greatbridge	60	12715	9142	0
+0	Redmane Castle Plaza	60	13137	9220	0
+1252380800	Starscourge Radahn	60	13458	9792	0
+= Ranni's journey	The way only. The steps are on the Quests page
+-1	Iji	60	8756	12466	1
+0	Main Caria Manor Gate	60	8939	12658	0
+0	Manor Upper Level	60	9067	12758	0
+1035500800	Royal Knight Loretta	60	8960	12800	1
+-1	Ranni	60	8644	12816	0
+-1	Blaidd	62	11741	9595	1
+1252380800	Starscourge Radahn	60	13458	9792	0
+0	Nokron, Eternal City	62	11342	9545	0
+12020850	Mimic Tear	62	11647	9457	0
+0	Night's Sacred Ground	62	11584	9617	0
+0	Ranni's Chamber	60	8661	12826	0
+0	Study Hall Entrance	60	9939	11384	0
+0	Divine Tower of Liurnia	60	10394	11378	0
+0	Ainsel River Main	62	9497	12254	0
+0	Nokstella, Eternal City	62	9194	12053	0
+0	Lake of Rot Shoreside	62	8858	11931	0
+0	Grand Cloister	62	8746	11452	0
+12040800	Astel, Naturalborn of the Void	62	8390	10439	0
+0	Moonlight Altar	60	8717	10567	0
+0	Cathedral of Manus Celes	60	8938	10728	0
+= Nokron to Deeproot Depths	Opens after Radahn
+0	Nokron, Eternal City	62	11342	9545	0
+12020850	Mimic Tear	62	11647	9457	0
+0	Ancestral Woods	62	11630	9800	0
+0	Aqueduct-Facing Cliffs	62	11796	10079	0
+12020800	Valiant Gargoyle	62	11816	10233	1
+0	Great Waterfall Crest	62	11470	12963	0
+0	Deeproot Depths	62	11066	12986	0
+0	The Nameless Eternal City	62	10965	13190	0
+0	Across the Roots	62	11204	13221	0
+12030800	Fia's Champion	62	11252	13401	0
+-1	Fia	62	11252	13401	0
+= Mt. Gelmir and Volcano Manor	From Altus Plateau
+0	Bridge of Iniquity	60	9877	13607	0
+0	First Mt. Gelmir Campsite	60	9768	13690	0
+0	Ninth Mt. Gelmir Campsite	60	9336	13851	0
+0	Road of Iniquity	60	9207	13711	0
+-1	Tanith	60	9266	13631	0
+0	Prison Town Church	60	9159	13565	0
+16000850	Godskin Noble	60	9294	13449	0
+0	Audience Pathway	60	9323	13665	0
+16000800	God-Devouring Serpent	60	9334	13571	0
+= Mohgwyn Palace	By Varre's medal, or a waygate in the west of the Consecrated Snowfield
+0	Palace Approach Ledge-Road	62	12719	9605	0
+0	Dynasty Mausoleum Entrance	62	12500	9766	0
+0	Dynasty Mausoleum Midpoint	62	12434	9726	0
+12050800	Mohg, Lord of Blood	62	12321	9728	0
+= Miquella's Haligtree	Needs both halves of the secret medallion
+-1	Latenna	60	9338	10437	0
+0	Grand Lift of Rold	60	12547	13480	0
+0	Consecrated Snowfield	60	12442	13821	0
+0	Inner Consecrated Snowfield	60	12444	14180	0
+0	Ordina, Liturgical Town	60	12318	14558	0
+0	Haligtree Canopy	60	12657	15184	0
+0	Haligtree Town	60	12691	15358	0
+0	Haligtree Town Plaza	60	12642	15434	0
+15000850	Loretta, Knight of the Haligtree	60	12830	15439	0
+0	Prayer Room	60	12738	15574	0
+0	Elphael Inner Wall	60	12620	15737	0
+0	Drainage Channel	60	12776	15628	0
+0	Haligtree Roots	60	12736	15689	0
+15000800	Malenia, Blade of Miquella	60	12663	15621	0
+= Shadow: main story	Expansion. Opens after Radahn and Mohg
+0	Gravesite Plain	61	11880	10233	0
+0	Scorched Ruins	61	12000	10510	0
+-1	Redmane Freyja	61	11792	10774	0
+0	Castle Front	61	12031	11147	0
+0	Castle Ensis Checkpoint	61	12143	11287	0
+2048440800	Rellana, Twin Moon Knight	61	12271	11283	0
+-1	Needle Knight Leda	61	12308	11355	0
+-1	Dryleaf Dane	61	12521	11340	1
+0	Shadow Keep Main Gate	61	12435	11930	0
+21000850	Golden Hippopotamus	61	12454	11962	1
+-1	Sir Ansbach	61	12563	12084	0
+0	Storehouse, Seventh Floor	61	12553	12129	0
+0	Dark Chamber Entrance	61	12476	12143	0
+21010800	Messmer the Impaler	61	12441	12189	0
+0	West Rampart	61	12374	12085	0
+0	Rauh Ancient Ruins, East	61	11722	11881	0
+0	Rauh Ancient Ruins, West	61	11546	11557	0
+0	Ancient Ruins, Grand Stairway	61	11416	11499	0
+0	Church of the Bud, Main Entrance	61	11254	11667	0
+2044450800	Romina, Saint of the Bud	61	11242	11602	0
+0	Enir-Ilim: Outer Wall	61	11274	11401	0
+0	First Rise	61	11307	11299	0
+0	Spiral Rise	61	11115	11286	0
+0	Cleansing Chamber Anteroom	61	11086	11089	0
+0	Divine Gate Front Staircase	61	11242	11210	0
+20010800	Promised Consort Radahn	61	11196	11290	0
+= Shadow: Belurat	Expansion. West of Gravesite Plain
+-1	Moore	61	11449	10798	0
+0	Belurat, Tower Settlement	61	11302	11049	0
+0	Small Private Altar	61	11401	11003	0
+0	Stagefront	61	11334	11147	0
+20000800	Divine Beast Dancing Lion	61	11302	11049	0
+= Shadow: Cerulean Coast	Expansion. South along the Ellac River
+0	Ellac River Cave	61	12097	10900	0
+0	Ellac River Downstream	61	12121	10457	0
+0	Cerulean Coast	61	12230	9862	0
+0	Cerulean Coast Cross	61	12342	9354	0
+0	The Fissure	61	12081	9027	0
+0	Fissure Cross	61	12332	8985	0
+0	Fissure Waypoint	61	12407	9288	0
+0	Fissure Depths	61	12612	9220	0
+22000800	Putrescent Knight	61	12470	9053	0
+= Shadow: Jagged Peak	Expansion. Dragons all the way up
+-1	Thiollier	61	12351	10866	0
+0	Pillar Path Waypoint	61	12263	10768	0
+43010800	Ancient Dragon-Man	61	12220	10453	0
+0	Dragon's Pit Terminus	61	12379	10350	0
+-1	Dragon Communion Priestess	61	12663	9820	0
+-1	Igon	61	13175	10236	1
+0	Jagged Peak Mountainside	61	13832	10218	0
+0	Jagged Peak Summit	61	13901	10046	0
+2054390800	Bayle the Dread	61	13901	10046	0
+= Shadow: Abyssal Woods	Expansion. Start behind the waterfall below Shadow Keep. Torrent will not come along
+0	Recluses' River Upstream	61	12777	11585	0
+0	Recluses' River Downstream	61	12896	11226	0
+2052430800	Jori, Elder Inquisitor	61	13312	11008	1
+0	Forsaken Graveyard	61	13282	11008	0
+0	Woodland Trail	61	13188	10737	0
+0	Abyssal Woods	61	12962	10741	0
+0	Manse Hall	61	12559	10266	0
+0	Second Floor Chamber	61	12529	10238	0
+28000800	Midra, Lord of Frenzied Flame	61	12518	10287	0
+= Shadow: the Scadutree	Expansion. Through Shadow Keep's flooded church district
+0	Church District Entrance	61	12770	12020	0
+0	Sunken Chapel	61	12668	11954	0
+0	Tree-Worship Passage	61	12669	12121	0
+0	Tree-Worship Sanctum	61	12738	12233	0
+0	Scadutree Base	61	12789	12340	0
+2050480800	Scadutree Avatar	61	12799	12374	0
+= Shadow: Scaduview and the Hinterland	Expansion. Out of Shadow Keep's back gate
+0	Storehouse, Loft	61	12593	12067	0
+0	Shadow Keep, Back Gate	61	12623	12179	0
+2049480800	Commander Gaius	61	12631	12233	0
+0	Scaduview	61	12601	12284	0
+0	Hinterland	61	12707	12154	0
+0	Hinterland Bridge	61	13013	12214	0
+2052480800	Fallingstar Beast	61	13271	12228	0
+= Shadow: Count Ymir	Expansion. He sends you to ruins and wants you back each time
+0	Moorth Ruins	61	12521	11340	0
+0	Bonny Village	61	12704	11206	0
+0	Bridge Leading to the Village	61	13075	11291	0
+-1	Count Ymir	61	13003	11480	0
+0	Finger Ruins of Rhia	61	12834	9721	0
+-1	Count Ymir	61	13003	11480	0
+0	Fingerstone Hill	61	13271	12228	0
+-1	Count Ymir	61	13003	11480	0
+25000800	Metyr, Mother of Fingers	61	13003	11480	0
+2051450800	Count Ymir, Mother of Fingers	61	13003	11480	0

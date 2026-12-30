@@ -8,7 +8,7 @@ import java.util.Locale;
  */
 final class ThorCool {
     static final class Option {
-        final String key, name, note, env; String on, off, result = ""; boolean keep, tried;
+        final String key, name, note, env; String on, off, result = ""; boolean keep, tried; double saved;
         Option(String key, String env, String on, String off, String name, String note) { this.key = key; this.env = env; this.on = on; this.off = off; this.name = name; this.note = note; }
         boolean there() { return on != null; }
         String line(boolean yes) { return "env " + env + "=" + (yes ? on : off); }   // without a value: the engine's own default again
@@ -18,10 +18,12 @@ final class ThorCool {
     final Option[] options = {
         new Option("gpu", "DM_VK_GPU_FLOOR", "0", "", "Let the GPU slow down", "It picks its own speed. 30 fps can dip to 29 now and then"),
         new Option("core", "DM_VK_AFF_ALL", null, "255", "Stay off the hottest CPU core", "Uses the other cores, which need less power"),
-        new Option("wait", "DM_VK_ENC_SPIN", "20", "", "Rest sooner between jobs", "A graphics thread sleeps instead of idling awake")};
+        new Option("wait", "DM_VK_ENC_SPIN", "20", "", "Rest sooner between jobs", "A graphics thread sleeps instead of idling awake"),
+        new Option("smart", "THOR_SMART", "1", "", "Smart GPU speed", "Slows down like the first one, but speeds up when frames drop")};   // ThorPace, not the engine
+    private Option option(String key) { for (Option o : options) if (o.key.equals(key)) return o; return null; }
 
     /** The first start's answer: 1 those that held a steady 30 on a Thor Max, 2 all, with the GPU one, which was cooler still but dipped now and then */
-    static boolean chosen(Option o, int answer) { return o.there() && (answer == 2 || answer == 1 && !o.key.equals("gpu")); }
+    static boolean chosen(Option o, int answer) { return o.there() && !o.key.equals("smart") && (answer == 2 || answer == 1 && !o.key.equals("gpu")); }
 
     static final long SETTLE = 8000, READ = 17000;
     private final Host host;
@@ -41,6 +43,7 @@ final class ThorCool {
     private void next(long now) {
         do at++; while (at < options.length && !options[at].there());
         step = at < options.length ? 0 : -1; since = now;
+        if (step == 0 && options[at].key.equals("smart")) host.coolSend(option("gpu").line(false));   // measured against full speed, as the first was
     }
     private void clear() { watts = fps = 0; n = frames = 0; }
     void stop(String why) {
@@ -73,9 +76,10 @@ final class ThorCool {
         double a = (w[0] + w[3]) / 2, b = (w[1] + w[2]) / 2, fa = (f[0] + f[3]) / 2, fb = (f[1] + f[2]) / 2;
         boolean less = w[1] < w[0] * 0.99 && w[2] < w[3] * 0.99 && b < a * 0.98, slow = fb < fa * 0.97;
         o.result = String.format(Locale.US, "%s: %.1f W, was %.1f W. %.0f fps, was %.0f fps", !less ? "No clear saving" : slow ? "Saves power but slows the game" : "Saves power", b, a, fb, fa);
-        o.keep = less && !slow; o.tried = true;
+        o.keep = less && !slow; o.tried = true; o.saved = a - b;
+        if (o.key.equals("smart")) { Option g = option("gpu"); if (o.keep && g.keep && o.saved < g.saved * 0.5) o.keep = false; if (o.keep) g.keep = false; }   // one of the two: the one that holds the frame rate, unless it saves much less
         report.append(o.key).append(": ").append(o.result).append('\n');
-        if (o.keep) host.coolSend(o.line(true));
+        if (o.keep) host.coolSend(o.line(true)); else if (o.key.equals("smart") && option("gpu").keep) host.coolSend(option("gpu").line(true));
         next(now);
         if (step >= 0) return;
         int kept = 0; for (Option x : options) if (x.keep) kept++;

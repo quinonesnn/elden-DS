@@ -1,24 +1,38 @@
 # Names and places from EldenRing_MapInteractive (MIT, Copyright (c) 2026 CreateDDy)
-@Merchants
-Merchant Kalé	Near Church of Elleh	60	10692	9302
-Isolated Merchant	Near Debate Parlor	60	9069	11515
-Isolated Merchant	Near Caelem Ruins	60	12192	10403
-Isolated Merchant	Near Isolated Merchant's Shack	60	10505	8282
-Nomadic Merchant	Near Castle Morne Rampart	60	11349	8336
-Nomadic Merchant	Near Aeonia Swamp Shore	60	12251	9719
-Nomadic Merchant	Near Liurnia Lake Shore	60	9770	10374
-Nomadic Merchant	Near Ninth Mt. Gelmir Campsite	60	9480	13883
-Nomadic Merchant	Near Saintsbridge	60	11153	9960
-Nomadic Merchant	Near Forest-Spanning Greatbridge	60	10340	13433
-Nomadic Merchant	Near Coastal Cave	60	10598	9123
-Nomadic Merchant	Near Southern Aeonia Swamp Bank	60	12470	9458
-Nomadic Merchant	Near Fort Haight West	60	11587	9297
-Nomadic Merchant	Near Bellum Church	60	9218	12518
-Hermit Merchant	Near Ancient Snow Valley Ruins	60	13019	14269
-Hermit Merchant	Near Hermit Merchant's Shack	60	10985	13562
-Hermit Merchant	Near Ainsel River Downstream	62	9149	11940
-Abandoned Merchant	Near Worshippers' Woods	62	11886	9846
-Imprisoned Merchant	Near Dynasty Mausoleum Midpoint	62	12397	9624
+@Sellers
+Merchant Kalé	Weapons, armor and cookbooks, near Church of Elleh	60	10692	9302
+Isolated Merchant	Talismans, spirit ashes and weapons, near Debate Parlor	60	9069	11515
+Isolated Merchant	Talismans, weapons and armor, near Caelem Ruins	60	12192	10403
+Isolated Merchant	Talismans, weapons and smithing stones, near Isolated Merchant's Shack	60	10505	8282
+Nomadic Merchant	Talismans, weapons and armor, near Castle Morne Rampart	60	11349	8336
+Nomadic Merchant	Supplies, near Aeonia Swamp Shore	60	12251	9719
+Nomadic Merchant	Weapons, armor and cookbooks, near Liurnia Lake Shore	60	9770	10374
+Nomadic Merchant	Weapons, armor and cookbooks, near Ninth Mt. Gelmir Campsite	60	9480	13883
+Nomadic Merchant	Weapons, armor and cookbooks, near Saintsbridge	60	11153	9960
+Nomadic Merchant	Weapons, armor and cookbooks, near Forest-Spanning Greatbridge	60	10340	13433
+Nomadic Merchant	Weapons, cookbooks and smithing stones, near Coastal Cave	60	10598	9123
+Nomadic Merchant	Weapons, armor and cookbooks, near Southern Aeonia Swamp Bank	60	12470	9458
+Nomadic Merchant	Weapons, cookbooks and smithing stones, near Fort Haight West	60	11587	9297
+Nomadic Merchant	Weapons and cookbooks, near Bellum Church	60	9218	12518
+Hermit Merchant	Weapons, armor and cookbooks, near Ancient Snow Valley Ruins	60	13019	14269
+Hermit Merchant	Weapons and armor, near Hermit Merchant's Shack	60	10985	13562
+Hermit Merchant	Armor and cookbooks, near Ainsel River Downstream	62	9149	11940
+Abandoned Merchant	Weapons and cookbooks, near Worshippers' Woods	62	11886	9846
+Imprisoned Merchant	Weapons, near Dynasty Mausoleum Midpoint	62	12397	9624
+Sorceress Sellen	Sorceries, near Waypoint Ruins Cellar	60	11284	9246
+Knight Bernahl	Ashes of war, near Warmaster's Shack	60	10734	9812
+Sorcerer Rogier	Ashes of war, talismans and smithing stones, near Rampart Tower	60	10106	9810
+Gatekeeper Gostoc	Weapons, armor and smithing stones, near Gateside Chamber	60	10244	9720
+Patches	Talismans, weapons and cookbooks, near Murkwater Cave	60	11085	9536
+Preceptor Seluvis	Sorceries, near Ranni's Rise	60	8644	12816
+Pidia, Carian Servant	Ashes of war, weapons and cookbooks, near Manor Lower Level	60	8886	12765
+Miriel, Pastor of Vows	Sorceries and incantations, near Church of Vows	60	9416	11788
+Blackguard Big Boggart	Cooked prawns, near Boilprawn Shack	60	9303	10980
+Gowry	Sorceries and incantations, near Sellia Under-Stair	60	12654	9929
+Thops	Sorceries, near Lake-Facing Cliffs	60	9987	10183
+Moore	Supplies, near Main Gate Cross	61	11449	10798
+Thiollier	Medicines and poisons, near Pillar Path Cross	61	12351	10866
+Count Ymir	Sorceries, near Cathedral of Manus Metyr	61	13003	11480
 @Caves, catacombs and tunnels
 Fringefolk Hero's Grave		60	10803	9202
 Coastal Cave		60	10531	9187

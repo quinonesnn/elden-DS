@@ -12,12 +12,13 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 
 /** What the second screen keeps: its settings, buttons, notes, quest ticks, pins and the ground walked, as text files in one folder; and the guide lists from the APK's assets */
 final class ThorStore {
     static final class Button { String name; int act; Button(String name, int act) { this.name = name; this.act = act; } }
     static final class Pin { int kind; float x, z; String name; }
-    static final int PIN_MINE = 0, PIN_GRACE = 1, PIN_BOSS = 2, PIN_DEATH = 3;
+    static final int PIN_MINE = 0, PIN_GRACE = 1, PIN_BOSS = 2, PIN_DEATH = 3, PIN_FOLK = 4;
     static final class Quest { String name, start, warning; final List<String> steps = new ArrayList<>(); final List<Integer> flags = new ArrayList<>(); }
     static final class Region { String name; final List<Boss> bosses = new ArrayList<>(); }
     /** area 0: not known where; rough: only the 256 m square is */
@@ -27,8 +28,12 @@ final class ThorStore {
     static final class Group { String name; final List<Thing> things = new ArrayList<>(); }
     static final class Spot { String name, sub; int area; float x, z; String key() { return "spot\t" + area + "," + (int) x + "," + (int) z; } }
     static final class Spots { String name; final List<Spot> list = new ArrayList<>(); }
+    /** A path's stop: a boss (its flag) or a place to come by (0), someone to talk to (-1) */
+    static final class Stop { int flag, area; float x, z; boolean rough; String name; }
+    static final class Path { String name, note; final List<Stop> stops = new ArrayList<>(); }
     /** Where the map leads: key is a boss's flag (0 for other things), block the map block it is in when that has a frame of its own */
-    static final class Lead { int area, flag, block; float x, z; boolean rough; String name; }
+    static final class Lead { int area, flag, block; float x, z, y = Float.NaN;   // y: how high, where the game shows it
+        boolean rough; String name; }
     /** One area's ground: 32 m cells walked near, pins, and how the user's picture lies on it (metres to picture: scale, then offsets) */
     static final class Area { final HashSet<Long> cells = new HashSet<>(); final List<Pin> pins = new ArrayList<>(); float scale, dx, dz; boolean dirty; }
 
@@ -121,10 +126,158 @@ final class ThorStore {
         had.put(character, now); who = character; mine = now; hadDirty = true;
         return true;
     }
+    /** The character being played, known before the bag is; true when it changed */
+    synchronized boolean play(String character) {
+        played = true; if (character.equals(who)) return false;
+        HashSet<String> h = had.get(character); who = character; mine = h == null ? new HashSet<String>() : h; return true;
+    }
+    private volatile boolean played;
     boolean has(String key) { return mine.contains(key); }
     private String hand(Thing t) { return "item\t" + who + "\t" + t.keys[0]; }
     boolean has(Thing t) { for (String k : t.keys) if (mine.contains(k)) return true; return ticks.contains(hand(t)); }
     synchronized void tick(Thing t) { String k = hand(t); if (!ticks.remove(k)) ticks.add(k); dirty = true; }
+
+    // ---- paths: stops in order, one after the other ----
+
+    final List<Path> paths = new ArrayList<>();
+    void ways(InputStream in) throws IOException {
+        Path a = null;
+        for (String l : lines(in)) {
+            if (l.charAt(0) == '=') { String[] p = l.substring(2).split("\t", -1); a = new Path(); a.name = p[0]; a.note = p[1]; paths.add(a); continue; }
+            String[] p = l.split("\t", -1); Stop s = new Stop(); s.flag = Integer.parseInt(p[0]); s.name = p[1]; s.area = Integer.parseInt(p[2]); s.x = Float.parseFloat(p[3]); s.z = Float.parseFloat(p[4]); s.rough = p[5].equals("1"); a.stops.add(s);
+        }
+    }
+    private String mark(Path a, int k) { return "path\t" + who + "\t" + a.name + "\t" + k; }
+    /** Each stop: a boss when it is beaten, a place once come by or when anything after it is done; both when ticked by hand */
+    boolean[] done(Path a, Set<Integer> flags) {
+        int n = a.stops.size(); boolean[] d = new boolean[n]; boolean later = false;
+        for (int k = n - 1; k >= 0; k--) { int f = a.stops.get(k).flag; d[k] = ticks.contains(mark(a, k)) || f < 0 && !often(a, k) && ticks.contains(met(a.stops.get(k))) || (f > 0 ? flags != null && flags.contains(f) : later); later |= d[k]; }
+        return d;
+    }
+    /** Someone the path comes back to: having met them says nothing of the later visits */
+    private static boolean often(Path a, int k) { String n = a.stops.get(k).name; for (int j = 0; j < a.stops.size(); j++) if (j != k && a.stops.get(j).flag < 0 && a.stops.get(j).name.equals(n)) return true; return false; }
+    /** The first stop still to do, or -1 */
+    int next(Path a, Set<Integer> flags) { boolean[] d = done(a, flags); for (int k = 0; k < d.length; k++) if (!d[k]) return k; return -1; }
+    synchronized void tick(Path a, int k, boolean on) { if (on ? ticks.add(mark(a, k)) : ticks.remove(mark(a, k))) dirty = true; }
+    /** Taken back by the player: someone counts as not met either */
+    synchronized void untick(Path a, int k) { tick(a, k, false); Stop s = a.stops.get(k); if (s.flag < 0 && ticks.remove(met(s))) dirty = true; ticks.remove("point" + met(s).substring(3)); if (here == k) here = -1; }
+    boolean ticked(Path a, int k) { return ticks.contains(mark(a, k)); }
+    Path following() { String n = get("path", ""); if (!n.isEmpty()) for (Path a : paths) if (a.name.equals(n)) return a; return null; }
+    /** Starts a path, or with null leaves the one being followed */
+    synchronized void follow(Path a, Set<Integer> flags) {
+        put("path", a == null ? "" : a.name); int k = a == null ? -1 : next(a, flags); lead(k < 0 ? null : to(a.stops.get(k)));
+    }
+    private Lead to(Stop s) {
+        Lead l = new Lead(); l.area = s.area; l.x = s.x; l.z = s.z; l.rough = s.rough; Person q = whom(s); if (q != null && q.live) { l.x = q.lx; l.z = q.lz; l.y = q.ly; l.rough = false; } l.flag = s.flag; l.block = block(s.flag); l.name = s.flag < 0 ? "Speak to " + s.name : s.flag > 0 && on("hidebosses", false) ? "A boss" : s.name; return l;
+    }
+    static final float NEAR = 40;
+    private int here = -1, still; private float hereX, hereZ;   // the stop where someone is being talked to: done once the player stood a while, as one does to talk, or walked off
+    /** Done with someone: on the path, and their circle goes too */
+    synchronized void spoke(Path a, int k, ThorData.Place p) {
+        tick(a, k, true); Stop s = a.stops.get(k); if (s.flag >= 0) return;
+        if (ticks.add(met(s))) dirty = true;
+        for (Person q : people) if (met(q).equals(met(s))) { mark(q, p); return; }
+    }
+    private static float near(Stop s) { return s.rough ? 130 : NEAR; }
+    /** Follows the player along the path: what to say when the way moves on, or null */
+    synchronized String along(ThorData.Place p, Set<Integer> flags) {
+        Path a = following(); if (a == null || flags == null || !played) return null;
+        int k = next(a, flags);
+        if (here != k) here = -1;
+        else if (here >= 0 && p != null) { Stop s = a.stops.get(k); Person q = whom(s); boolean known = q != null && (q.live || watched(q)); double d = Math.hypot(s.x - p.x, s.z - p.z);
+            still = Math.hypot(hereX - p.x, hereZ - p.z) < 1.5 ? still + 1 : 0; hereX = p.x; hereZ = p.z;
+            if (s.area != p.area || d > near(s) + (s.rough ? 0 : 20) && !(q != null && q.live && q.far < 60) || (known ? q.by >= 2 : !s.rough && still >= 4 && d < 30)) { spoke(a, k, p); here = -1; k = next(a, flags); } }
+        if (p != null && here < 0) for (int i = k; i >= 0 && i < a.stops.size() && a.stops.get(i).flag <= 0; i++) {   // what comes before the next boss: whichever was come by
+            Stop s = a.stops.get(i); if (s.area != p.area || Math.hypot(s.x - p.x, s.z - p.z) >= near(s)) continue;
+            boolean again = false; for (int j = 0; i > k && j < i; j++) again |= a.stops.get(j).x == s.x && a.stops.get(j).z == s.z; if (again) continue;   // here once more only after what lies between
+            if (s.flag == 0) tick(a, i, true); else { if (i > k) tick(a, i - 1, true); here = i; still = 0; hereX = p.x; hereZ = p.z; }
+            k = next(a, flags); break;
+        }
+        if (k < 0) { put("path", ""); lead(null); return "Path finished: " + a.name; }
+        Stop s = a.stops.get(k); Lead l = lead, t = to(s);
+        if (l != null && l.area == t.area && l.name.equals(t.name) && l.flag == t.flag && (Math.hypot(l.x - s.x, l.z - s.z) < 300)) {   // the same one: they may have walked, or be seen at last
+            if (Math.hypot(l.x - t.x, l.z - t.z) > 4 || l.rough != t.rough) lead(t); else l.y = t.y;
+            return null;
+        }
+        lead(t); return "Next: " + lead.name;
+    }
+
+    // ---- people: a circle they are somewhere in, not where ----
+
+    static final class Person { String name, sells; int area; float x, z, cx, cz, r; boolean rough, told;
+        volatile boolean live, dead; float lx, ly, lz; int by, stay; double far;   // seen in the game: where, how long the player stood by them, how far off
+        volatile boolean in, shown;   // the player is in the circle; was in it and is still near
+        /** How far the player is, height too where the game shows it; -1 where only the area is known */
+        double off(ThorData.Place p) { if (p == null || p.area != area || rough && !live) return -1; double d = Math.hypot((live ? lx : x) - p.x, (live ? lz : z) - p.z); return live ? Math.hypot(d, ly - p.y) : d; }
+        /** How much higher they are, 0 when not known */
+        float up(ThorData.Place p) { return live && p != null ? ly - p.y : 0; }
+        String hint() { return sells.isEmpty() ? "Someone here has a story to tell" : "Someone here sells " + sells; } }
+    final List<Person> people = new ArrayList<>();
+    void folk(InputStream in) throws IOException {
+        for (String l : lines(in)) {
+            String[] p = l.split("\t", -1); Person x = new Person(); x.name = p[0]; x.sells = p[1]; x.area = Integer.parseInt(p[2]); x.x = Float.parseFloat(p[3]); x.z = Float.parseFloat(p[4]); x.rough = p[5].equals("1");
+            int h = (x.name.hashCode() * 31 + (int) x.x * 17 + (int) x.z) * 0x9E3779B1; double turn = (h >>> 24) / 256.0 * 2 * Math.PI, off = x.rough ? 30 : 40 + (h >>> 16 & 255) / 256.0 * 40;   // always the same, never the middle
+            x.cx = x.x + (float) (Math.cos(turn) * off); x.cz = x.z + (float) (Math.sin(turn) * off); x.r = x.rough ? 180 : 110; people.add(x);
+        }
+    }
+    private String met(Person x) { return "met\t" + who + "\t" + x.area + "," + (int) x.x + "," + (int) x.z + "\t" + x.name; }
+    private String met(Stop s) { return "met\t" + who + "\t" + s.area + "," + (int) s.x + "," + (int) s.z + "\t" + s.name; }
+    /** Someone found: from now on a point on the map, once (one that was removed stays away). Who is only roughly known stands where the player does */
+    private void mark(Person q, ThorData.Place p) {
+        String k = "point" + met(q).substring(3); if (ticks.contains(k)) return;
+        boolean by = p != null && p.area == q.area && Math.hypot(q.x - p.x, q.z - p.z) < 200; if (q.rough && !by && !q.live) return;
+        ticks.add(k); dirty = true; float x = q.live ? q.lx : q.rough ? p.x : q.x, z = q.live ? q.lz : q.rough ? p.z : q.z; String n = flat(q.sells.isEmpty() ? q.name : q.name + ", sells " + q.sells);
+        for (Pin o : area(q.area).pins) if (o.kind == PIN_FOLK && o.name.equals(n) && Math.hypot(o.x - x, o.z - z) < 200) return;   // another character met them there
+        pin(q.area, PIN_FOLK, x, z, n);
+    }
+    synchronized void found(Person q, ThorData.Place p) { meet(q); mark(q, p); }
+    synchronized void meet(Person x) { if (ticks.add(met(x))) dirty = true; }
+    /** The circles to show: those walked into and not left far behind, of people not found yet */
+    List<Person> around(int area, float x, float z) {
+        List<Person> l = new ArrayList<>(); if (!on("people", true)) return l;
+        for (Person q : people) if (q.shown && !q.dead && q.area == area && !ticks.contains(met(q))) l.add(q);
+        return l;
+    }
+    /** What to say when one comes near, or null; standing with someone counts as found */
+    private Person whom(Stop s) { if (s.flag < 0) { String m = met(s); for (Person q : people) if (met(q).equals(m)) return q; } return null; }
+    private float stoodX, stoodZ; private boolean sees; private final Set<String> knows = new HashSet<>();
+    static String key(String n) { return n.endsWith("Merchant") ? "Merchant" : n.equals("Irina") ? "Hyetta" : n; }   // those the game does not tell apart
+    private static String key(Person q) { return key(q.name); }
+    /** The game says who is around: then nobody counts as met without being there */
+    private boolean watched(Person q) { return sees && knows.contains(key(q)); }
+    /** Who the game has around the player; null when that can't be read */
+    synchronized void seen(List<ThorFolk.Near> l, java.util.Collection<String> names, ThorData.Place p) {
+        sees = l != null && p != null; if (knows.isEmpty()) knows.addAll(names);
+        for (Person q : people) {
+            q.live = false; ThorFolk.Near n = null; double best = q.rough ? 260 : 160;
+            if (sees && q.area == p.area && Math.hypot(q.x - p.x, q.z - p.z) < 500) for (ThorFolk.Near o : l) if (key(q).equals(o.name)) { double d = Math.hypot(o.x - q.x, o.z - q.z); if (d < best) { best = d; n = o; } }
+            if (n == null) {   // not seen by name, but standing where they should be: beside someone who talks, or for a while
+                boolean near = sees && !q.rough && q.area == p.area && Math.hypot(q.x - p.x, q.z - p.z) < 40, one = false; q.dead = false;
+                if (near) for (ThorFolk.Near o : l) one |= o.name == null && o.id / 1000000 == 523 && !o.dead() && o.d < 4.5 && Math.abs(o.up) < 2.5;
+                q.by = 0; q.stay = one || near && Math.hypot(q.x - p.x, q.z - p.z) < 12 && Math.hypot(p.x - stoodX, p.z - stoodZ) < 1.5 ? q.stay + (one ? 2 : 1) : 0; if (q.stay >= 5) q.by = 2;
+                continue;
+            }
+            q.stay = 0;
+            q.dead = n.dead(); if (q.dead) { q.by = 0; continue; }
+            q.live = true; q.lx = n.x; q.ly = n.y; q.lz = n.z; q.far = n.d; q.by = n.d < 4.5 && Math.abs(n.up) < 2.5 ? q.by + 1 : 0;
+            if (Math.hypot(q.lx - q.cx, q.lz - q.cz) > q.r - 12) { float dx = q.cx - q.x, dz = q.cz - q.z; q.r = 110; q.cx = q.lx + dx; q.cz = q.lz + dz; }   // the circle goes along
+        }
+        if (p != null) { stoodX = p.x; stoodZ = p.z; }
+    }
+    boolean turned;   // a circle came, went or changed at the last look
+    synchronized String passing(ThorData.Place p) {
+        if (p == null || !played) return null; String say = null;
+        turned = false;
+        for (Person q : people) {
+            double d = q.area != p.area ? 1e9 : Math.hypot(q.cx - p.x, q.cz - p.z); boolean in = d < q.r, shown = in || q.shown && d < q.r + 150;
+            turned |= in != q.in || shown != q.shown; q.in = in; q.shown = shown;
+            if (!in || !on("people", true)) continue;
+            if (q.live || watched(q) ? q.by >= 2 : !q.rough && Math.hypot(q.x - p.x, q.z - p.z) < 20) { int n = ticks.size(); found(q, p); turned |= ticks.size() != n; continue; }
+            if (q.dead || ticks.contains(met(q))) continue;
+            if (!q.told) { q.told = true; if (say == null) say = q.hint(); }
+        }
+        return say;
+    }
 
     // ---- where the map leads ----
 
@@ -252,15 +405,30 @@ final class ThorStore {
     private boolean dead;
     int deaths;
     /** No character (a load, the title screen): the next reading starts afresh */
-    void away() { last = -1; }
+    void away() { last = -1; fresh = 0; }
+    private int fresh, upAt; private final int[] ups = new int[15];   // readings since the character came, and the last three seconds' gains
+    /** The gains while something lies dropped, for the settings page: how much, and how far from where the player died */
+    volatile String gained = "";
+    private final Set<Integer> gains = new HashSet<>();   // what single kills brought: a drop of the same size can be mistaken for one
+    /** How far the player is from what was dropped, -1 when that isn't known */
+    private double off(ThorData.Place p) {
+        if (p == null) return -1; boolean any = false;
+        for (java.util.Map.Entry<Integer, Area> a : areas.entrySet()) for (Pin q : a.getValue().pins) if (q.kind == PIN_DEATH) { any = true; if (a.getKey() == p.area) return Math.hypot(q.x - p.x, q.z - p.z); }
+        return any ? 1e9 : -1;
+    }
+    /** In Stormveil Castle, Godrick alive: the gatekeeper takes three tenths of what is dropped there, so seven come back. Or all of it, should he be dead */
+    boolean thief;
+    private static boolean share(int sum, int dropped) { return Math.abs(sum - dropped * 0.7) < 2; }
+    int runes(int hp, int runes) { return runes(hp, runes, null); }
     /** One reading of the character. Returns 1 at a death, 2 when the dropped runes are back (or were never lost), else 0 */
-    int runes(int hp, int runes) {
+    synchronized int runes(int hp, int runes, ThorData.Place p) {
         if (runes < 0) return 0;
         int dropped = num("dropped", 0);
         if (hp <= 0) {
             if (dead || last < 0) return 0;
-            dead = true; deaths++;
-            put("dropped", Math.max(last, runes));   // an older stain is gone with this death
+            dead = true; deaths++; java.util.Arrays.fill(ups, 0); gained = "";
+            int l = Math.max(last, runes); boolean k = gains.contains(l); if (thief) for (int g : gains) k |= share(g, l);
+            put("one-kill", k ? 1 : 0); put("thief", thief ? 1 : 0); put("dropped", l);   // an older stain is gone with this death
             return 1;
         }
         if (dead) { dead = false; alive = 10; }
@@ -269,7 +437,20 @@ final class ThorStore {
             if (--alive == 0 && dropped > 0 && runes >= dropped) { put("dropped", 0); return 2; }
             return 0;
         }
-        boolean got = dropped > 0 && last >= 0 && runes - last >= dropped;
+        // picked up: up by exactly what was dropped, at once or within three seconds. That can only be mistaken for an enemy that gave as much before: then it has to be near where the
+        // player died. More than that counts right on the spot alone, where an enemy fell at the same moment
+        int up = last < 0 ? 0 : Math.max(0, runes - last); boolean got = false; fresh++;
+        ups[upAt = (upAt + 1) % ups.length] = up;
+        if (dropped > 0 && up > 0) {
+            double d = off(p); boolean kill = num("one-kill", 0) == 1, less = num("thief", 0) == 1; int sum = 0;
+            for (int k = 0; k < ups.length && !got; k++) { sum += ups[(upAt - k + ups.length) % ups.length]; got = sum == dropped || less && share(sum, dropped) ? !kill || d < 30
+                    : share(sum, dropped) && d >= 0 && d < (gains.contains(sum) ? 8 : 30) ? true   // seven tenths, close to where the player died: the thief's doing, wherever the game says this is
+                    : sum > (less ? dropped * 0.7 : dropped) && d >= 0 && d < 8; }
+            String[] was = gained.isEmpty() ? new String[0] : gained.split(", then "); StringBuilder g = new StringBuilder(); for (int k = Math.max(0, was.length - 3); k < was.length; k++) g.append(was[k]).append(", then ");
+            gained = g + "+" + up + (d < 0 ? "" : d > 9999 ? " (another map)" : " (" + Math.round(d) + " m)");
+        }
+        if (got) java.util.Arrays.fill(ups, 0);
+        if (up > 0 && !got && fresh > 25 && gains.size() < 2000) gains.add(up);   // not the count coming in as the character loads
         last = runes;
         if (got) put("dropped", 0);
         return got ? 2 : 0;
