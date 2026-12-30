@@ -209,19 +209,51 @@ final class ThorItems {
         return false;
     }
 
+    private static String block(int[] s) { return s[0] + "-" + s[1]; }
+    /**
+     * A merchant's script can name other merchants' stock too (Kalé's names two travelling merchants'). Of several blocks, one that is the only stock of a
+     * differently named character is theirs. The Twin Maidens do sell everyone's
+     */
+    static List<int[]> own(List<int[]> shops, String name, Map<String, java.util.Set<String>> only) {
+        if (shops == null || name.startsWith("Twin Maiden")) return shops;
+        List<int[]> out = new ArrayList<>();
+        for (int[] s : shops) {
+            java.util.Set<String> whose = only.get(block(s));
+            if (whose == null || whose.contains(name)) out.add(s);
+        }
+        return out.isEmpty() ? shops : out;
+    }
+    /** Block of shop rows to the names of the characters who sell nothing else */
+    private static Map<String, java.util.Set<String>> onlyStock(Map<Integer, List<ThorFormats.Person>> at, Map<Integer, ThorFormats.Npc> npcs, Map<Integer, String> names,
+            Map<Integer, List<int[]>> talk) {
+        Map<String, java.util.Set<String>> out = new HashMap<>();
+        for (List<ThorFormats.Person> l : at.values()) for (ThorFormats.Person c : l) {
+            ThorFormats.Npc n = npcs.get(c.npc); List<int[]> s = talk.get(c.talk);
+            String name = n == null ? null : names.get(n.name);
+            if (name == null || s == null || s.isEmpty()) continue;
+            boolean one = true; for (int[] r : s) one &= block(r).equals(block(s.get(0)));
+            if (!one) continue;
+            java.util.Set<String> whose = out.get(block(s.get(0)));
+            if (whose == null) out.put(block(s.get(0)), whose = new java.util.HashSet<>());
+            whose.add(name);
+        }
+        return out;
+    }
+
     static boolean sells(String name) { return name.contains("Merchant") || name.startsWith("Twin Maiden"); }
 
     /** Named characters who talk; one entry for a name at one spot, with what they sell. talk: a script's number to the shops it opens */
     static void people(List<Item> to, Map<Integer, List<ThorFormats.Person>> at, Map<Integer, ThorFormats.Npc> npcs, Map<Integer, String> names, java.util.Set<String> bosses,
             Map<Integer, List<int[]>> talk, Map<Integer, ThorFormats.Ware> rows, Map<Integer, Map<Integer, String>> items) {
         if (names == null) return;
+        Map<String, java.util.Set<String>> only = onlyStock(at, npcs, names, talk);
         for (Map.Entry<Integer, List<ThorFormats.Person>> block : at.entrySet()) for (ThorFormats.Person c : block.getValue()) {
             ThorFormats.Npc n = npcs.get(c.npc);
             String name = c.talk <= 0 || n == null || n.name <= 0 ? null : names.get(n.name);
             if (name == null || bosses.contains(name)) continue;
             ThorData.Place p = ThorData.place(block.getKey(), c.x, c.y, c.z);
             List<int[]> things = new ArrayList<>();
-            String wares = rows == null ? "" : wares(talk.get(c.talk), rows, items, things);
+            String wares = rows == null ? "" : wares(own(talk.get(c.talk), name, only), rows, items, things);
             Item twice = null;
             for (Item i : to) if (i.cat == PERSON && i.area == p.area && Math.abs(i.x - p.x) < 60 && Math.abs(i.z - p.z) < 60 && i.name.equals(name)) { twice = i; break; }
             if (twice != null) { if (twice.wares.isEmpty()) { twice.wares = wares; twice.things.addAll(things); } continue; }

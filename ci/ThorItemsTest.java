@@ -151,6 +151,10 @@ public class ThorItemsTest {
         check(ThorFormats.shops(round, wares.keySet()).size() == 1 && ThorFormats.shops(round, new HashSet<Integer>()).isEmpty(), "a block of shop rows whose last number is none");
         Map<Integer, ThorFormats.Ware> recipes = new HashMap<>(); recipes.put(30000, new ThorFormats.Ware()); recipes.put(37100, new ThorFormats.Ware());
         check(!ThorItems.merchants(recipes) && ThorItems.merchants(wares), "the crafting recipes are not taken for a shop");
+        List<int[]> three = java.util.Arrays.asList(new int[] {100500, 100524}, new int[] {100625, 100649}, new int[] {100650, 100674});
+        Map<String, java.util.Set<String>> only = new HashMap<>();
+        only.put("100625-100649", java.util.Collections.singleton("Nomadic Merchant")); only.put("100650-100674", java.util.Collections.singleton("Isolated Merchant"));
+        check(ThorItems.own(three, "Merchant Kal\u00e9", only).size() == 1 && ThorItems.own(three, "Twin Maiden Husks", only).size() == 3, "other merchants' blocks are left out");
         Map<Integer, List<int[]>> talk = new HashMap<>(); talk.put(1000, opened);
         ThorItems.people(met, folk, kinds, npcText, new HashSet<String>(), talk, wares, names(10010, "Golden Seed", 1000000, "Dagger"));
         check(met.size() == 1 && met.get(0).cat == ThorItems.PERSON && ThorItems.sells(met.get(0).name), "an NPC with a name, and a merchant");
