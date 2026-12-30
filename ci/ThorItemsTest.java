@@ -157,7 +157,7 @@ public class ThorItemsTest {
         check(ThorItems.own(three, "Merchant Kal\u00e9", only).size() == 1 && ThorItems.own(three, "Twin Maiden Husks", only).size() == 3, "other merchants' blocks are left out");
         java.util.Set<Integer> on = new HashSet<>(java.util.Arrays.asList(500, 701));
         check(ThorItems.left("0:600:1", on) == 1 && ThorItems.left("0:701:1", on) == ThorItems.SOLD && ThorItems.left("400:600:1", on) == ThorItems.LOCKED
-                && ThorItems.left("500:0:-1", on) == ThorItems.ENDLESS && ThorItems.left("400:0:-1/0:701:1", on) == ThorItems.SOLD && ThorItems.left("0:700:3", on) == 2
+                && ThorItems.left("500:0:-1", on) == ThorItems.ENDLESS && ThorItems.left("400:0:-1/0:701:1", on) == ThorItems.SOLD && ThorItems.left("0:701:3", new HashSet<>(java.util.Arrays.asList(701))) == 2 && ThorItems.left("0:700:3", on) == 1
                 && ThorItems.left("400:600:1", null) == ThorItems.ENDLESS, "stock by the game's flags: locked, sold out, how many left");
         check(ThorItems.cost("0:600:1:200", on) == 200 && ThorItems.cost("400:0:-1:50/0:0:-1:80", on) == 80 && ThorItems.cost("0:701:1:300", on) == 300 && ThorItems.cost("0:0:-1", on) == ThorFormats.OWN,
                 "the price of what is on sale");

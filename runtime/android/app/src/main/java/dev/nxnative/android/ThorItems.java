@@ -191,7 +191,7 @@ final class ThorItems {
     }
 
     static final int LOCKED = -1, SOLD = 0, ENDLESS = Integer.MAX_VALUE;
-    /** The flags that hold how many of a limited thing were bought: a number, its highest bit first, as wide as the quantity needs */
+    /** The flags that hold how many of a limited thing were bought: a number, its lowest bit first, as wide as the quantity needs */
     static int width(int quantity) { return 32 - Integer.numberOfLeadingZeros(quantity); }
     /** How many of a thing can be bought now, by the game's flags: LOCKED, SOLD (out), how many, or ENDLESS. Without flags all is for sale */
     static int left(String rows, java.util.Set<Integer> flags) {
@@ -206,7 +206,7 @@ final class ThorItems {
             int n = ENDLESS;
             if (quantity > 0 && bought > 0) {
                 int gone = 0;
-                for (int k = 0; k < width(quantity); k++) gone = gone << 1 | (flags.contains(bought + k) ? 1 : 0);
+                for (int k = 0; k < width(quantity); k++) if (flags.contains(bought + k)) gone |= 1 << k;
                 n = Math.max(0, quantity - gone);
             }
             best = Math.max(best, n);
