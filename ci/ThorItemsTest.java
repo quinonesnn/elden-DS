@@ -160,6 +160,10 @@ public class ThorItemsTest {
         Map<Integer, Map<Integer, Integer>> pictures = new HashMap<>(); Map<Integer, Integer> blades = new HashMap<>(); blades.put(1000000, 77); pictures.put(ThorFormats.WEAPON, blades);
         ThorItems.pictures(dropped, pictures);
         check(ThorFormats.pictures(equip(ThorFormats.EQUIP[1], 0x298, 1000000, 0xBE, 77), 0, 1).get(1000000) == 77, "a picture number from the weapons' table");
+        ThorItems.Item kale = new ThorItems.Item(); kale.name = "Merchant Kal\u00e9"; kale.wares = "Crafting Kit, Godrick's Great-Rune";
+        check(ThorItems.answers(kale, new String[] {"kale"}) && ThorItems.answers(kale, ThorItems.fold("Kal\u00e9 merch").split(" ")), "a search without the accent, in any order");
+        check(ThorItems.answers(kale, ThorItems.fold("godricks great rune").split(" ")) && !ThorItems.answers(kale, ThorItems.fold("crafting rune").split(" ")) && !ThorItems.answers(kale, new String[0]),
+                "apostrophes and hyphens, one ware at a time");
         check(dropped.get(0).pics.equals("77") && ThorItems.load(ThorItems.save(dropped)).get(0).pics.equals("77"), "a drop's picture number, kept");
         check(ThorItems.load(ThorItems.save(more)).get(0).wx == more.get(0).wx, "world positions kept");
         Map<Integer, String> goods = new HashMap<>(), weapons = new HashMap<>();

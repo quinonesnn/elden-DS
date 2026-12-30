@@ -740,7 +740,12 @@ final class ThorPanel {
     /** A boss not beaten keeps its name to itself when the player asked for that */
     private boolean secret(ThorItems.Item i) { return i.cat == ThorItems.BOSS && store.on("hidebosses", false) && !found(i); }
     private String title(ThorItems.Item i) { return secret(i) ? "A boss not yet beaten" : i.name; }
-    private boolean matches(ThorItems.Item i) { return !secret(i) && (i.name.toLowerCase(Locale.US).contains(query) || i.wares.toLowerCase(Locale.US).contains(query)); }
+    private boolean matches(ThorItems.Item i) { return !secret(i) && ThorItems.answers(i, words()); }
+    private String wordsOf; private String[] words = new String[0];
+    private String[] words() {
+        if (!query.equals(wordsOf)) { wordsOf = query; String f = ThorItems.fold(query); words = f.isEmpty() ? new String[0] : f.split(" "); }
+        return words;
+    }
     /** On the map now: what a search matches, or else the categories ticked */
     private boolean listed(ThorItems.Item i) {
         if (!query.isEmpty()) return matches(i);

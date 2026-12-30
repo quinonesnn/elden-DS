@@ -26,6 +26,8 @@ final class ThorItems {
         float y = Float.NaN;
         /** how: LIES or DROPPED. wares: what a merchant sells, or "" */
         int how; String wares = "";
+        /** Kept for searching, made at the first search */
+        String foldedName; String[] foldedWares;
         /** The picture numbers of what it is, or of what a merchant sells: "12,34" */
         String pics = "";
         /** {kind, id} of those, until the tables that know the pictures are read */
@@ -166,6 +168,38 @@ final class ThorItems {
             for (Item i : to) if (i.area == at.area && Math.abs(i.x - at.x) < 60 && Math.abs(i.z - at.z) < 60 && i.name.equals(name)) { twice = true; break; }
             if (!twice) to.add(item(cat, p.row, cat == GRACE ? p.flag : 0, at, at.x, at.z, name));
         }
+    }
+
+    /** Text as a search sees it: small letters without accents or apostrophes, anything else that is no letter or digit a single space */
+    static String fold(String s) {
+        String d = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD);
+        StringBuilder b = new StringBuilder(d.length());
+        for (int k = 0; k < d.length(); k++) {
+            char c = d.charAt(k);
+            if (Character.isLetterOrDigit(c)) b.append(Character.toLowerCase(c));
+            else if (c == '\'' || c == '\u2019' || Character.getType(c) == Character.NON_SPACING_MARK) continue;
+            else if (b.length() > 0 && b.charAt(b.length() - 1) != ' ') b.append(' ');
+        }
+        return b.toString().trim();
+    }
+
+    /** Whether every word typed is in the folded text, in any order */
+    static boolean hasAll(String text, String[] words) {
+        for (String w : words) if (!text.contains(w)) return false;
+        return words.length > 0;
+    }
+
+    /** Whether the entry's name, or one thing it sells, has all the words */
+    static boolean answers(Item i, String[] words) {
+        if (i.foldedName == null) {
+            i.foldedName = fold(i.name);
+            String[] sold = i.wares.isEmpty() ? new String[0] : i.wares.split(", ");
+            for (int k = 0; k < sold.length; k++) sold[k] = fold(sold[k]);
+            i.foldedWares = sold;
+        }
+        if (hasAll(i.foldedName, words)) return true;
+        for (String w : i.foldedWares) if (hasAll(w, words)) return true;
+        return false;
     }
 
     static boolean sells(String name) { return name.contains("Merchant") || name.startsWith("Twin Maiden"); }
